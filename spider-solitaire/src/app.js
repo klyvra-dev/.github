@@ -136,7 +136,7 @@ function geometry() {
 }
 function layout(delay) {
   const { cw, ch, g, ox, colY, H } = G;
-  const place = (id, x, y, z, up, where, c, i, locked) => {
+  const place = (id, x, y, z, up, where, c, i) => {
     const el = els[id], p = pos[id], d = delay ? (delay(id) || 0) : 0;
     el.style.setProperty('--d', d + 'ms');
     if (p.x !== undefined && (p.x !== x || p.y !== y)) {
@@ -150,7 +150,6 @@ function layout(delay) {
       el._tt = setTimeout(() => el.classList.remove('turn'), d + 320);
     }
     el.classList.toggle('up', up);
-    el.classList.toggle('locked', !!locked);
     pos[id] = { x, y, z, where, c, i };
   };
   S.stock.forEach((id, j) => place(id, ox + 9 * (cw + g) - Math.floor(j / 10) * cw * .16, 0, j + 1, false, 'stock'));
@@ -160,10 +159,9 @@ function layout(delay) {
     let need = 0;
     for (let i = 0; i < col.length - 1; i++) need += col[i].up ? upO : dn;
     const avail = H - colY - ch, f = need > avail && need > 0 ? Math.max(avail / need, .38) : 1;
-    const m = col.length ? movableStart(col) : 0;
     let y = colY;
     col.forEach((k, i) => {
-      place(k.id, ox + c * (cw + g), y, 10 + i, k.up, 'col', c, i, k.up && i < m);
+      place(k.id, ox + c * (cw + g), y, 10 + i, k.up, 'col', c, i);
       y += (k.up ? upO : dn) * f;
     });
   });
@@ -452,10 +450,6 @@ board.addEventListener('pointermove', e => {
     drag.moved = true;
     // keep the picked-up cards stacked in column order, above everything else
     drag.ids.forEach((id, n) => { const el = els[id]; clearTimeout(el._zt); el._fly = false; el.classList.add('drag'); el.style.zIndex = 5000 + n; });
-    for (let t = 0; t < 10; t++) if (canDrop(drag.c, drag.i, t)) {
-      const tc = S.cols[t];
-      (tc.length ? els[tc[tc.length - 1].id] : colSlots[t]).classList.add('can');
-    }
   }
   drag.ids.forEach((id, n) => { els[id].style.transform = `translate3d(${drag.base[n].x + dx}px,${drag.base[n].y + dy}px,0)`; });
   const cx = drag.base[0].x + dx + G.cw / 2;
@@ -469,7 +463,7 @@ board.addEventListener('pointermove', e => {
 function endDrag(e, cancel) {
   if (!drag || (e && e.pointerId !== drag.pid)) return;
   const d = drag; drag = null;
-  board.querySelectorAll('.can,.target').forEach(x => x.classList.remove('can', 'target'));
+  board.querySelectorAll('.target').forEach(x => x.classList.remove('target'));
   d.ids.forEach(id => els[id].classList.remove('drag'));
   if (cancel) { layout(); return; }
   if (!d.moved) { autoMove(d.c, d.i); return; }

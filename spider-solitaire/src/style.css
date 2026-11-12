@@ -67,7 +67,6 @@ button[aria-pressed="false"] .wave,button[aria-pressed="true"] .mute{display:non
 .slot{position:absolute; left:0; top:0; width:1em; height:1.4em; box-sizing:border-box; border-radius:.08em;
   border:1.5px dashed var(--line); transition:border-color .15s,background .15s}
 .slot.found{border-style:solid; border-color:rgba(205,215,245,.09)}
-.slot.can{border-color:rgba(241,185,75,.55)}
 .slot.target,.slot.hint-dst{border-color:var(--accent); background:rgba(241,185,75,.16)}
 
 .card{position:absolute; left:0; top:0; width:1em; height:1.4em; cursor:pointer;
@@ -106,8 +105,6 @@ button[aria-pressed="false"] .wave,button[aria-pressed="true"] .mute{display:non
 .back::after{content:""; position:absolute; inset:.15em; border-radius:.04em; border:1px solid rgba(255,255,255,.38);
   background:radial-gradient(circle at 50% 50%,rgba(255,255,255,.4) 0 .045em,transparent .05em),
     repeating-radial-gradient(circle at 50% 50%,var(--back-deep) 0 .09em,rgba(255,255,255,.22) .09em .105em)}
-.card.locked .face{background:linear-gradient(160deg,#e2ddd0,#d2ccbd)}
-.card.can .face{box-shadow:0 0 0 2px rgba(241,185,75,.6)}
 .card.target .face,.card.hint-dst .face{box-shadow:0 0 0 3px var(--accent),0 0 .25em var(--accent)}
 .card.hint-src .face,.card.hint-src .back{animation:glow .6s ease-in-out 3}
 @keyframes glow{50%{box-shadow:0 0 0 3px var(--accent),0 0 .3em var(--accent); filter:brightness(1.08)}}
