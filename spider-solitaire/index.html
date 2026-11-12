@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#131a2d">
+<title>Пасьянс Паук</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;700&family=Oswald:wght@500&family=Unbounded:wght@600&display=swap">
+<link rel="stylesheet" href="src/style.css">
+<style>body{margin:0}[hidden]{display:none!important}</style>
+</head>
+<body>
+<!-- body:start -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <path id="su0" d="M50 6C62 26 92 42 92 62c0 14-11 22-22 22-7 0-13-3-17-8 1 9 5 15 11 19H36c6-4 10-10 11-19-4 5-10 8-17 8C19 84 8 76 8 62 8 42 38 26 50 6Z"/>
+    <path id="su1" d="M50 90C20 64 8 46 8 31 8 17 19 9 30 9c9 0 16 5 20 13 4-8 11-13 20-13 11 0 22 8 22 22 0 15-12 33-42 59Z"/>
+    <g id="su2"><circle cx="50" cy="27" r="19"/><circle cx="28" cy="58" r="19"/><circle cx="72" cy="58" r="19"/><circle cx="50" cy="50" r="13"/><path d="M50 56c0 19-6 32-14 39h28c-8-7-14-20-14-39Z"/></g>
+    <path id="su3" d="M50 5C60 22 74 38 88 50 74 62 60 78 50 95 40 78 26 62 12 50 26 38 40 22 50 5Z"/>
+  </defs>
+</svg>
+
+<div class="app">
+  <header class="hud">
+    <div class="brand">Паук <small id="diffTag">1 масть</small></div>
+    <div class="stats">
+      <div class="stat"><span>Счёт</span><b id="score">500</b></div>
+      <div class="stat"><span>Ходы</span><b id="moves">0</b></div>
+      <div class="stat"><span>Время</span><b id="time">0:00</b></div>
+      <div class="stat"><span>Раздачи</span><b id="deals">5</b></div>
+    </div>
+    <div class="tools">
+      <button id="btnUndo" title="Отменить ход (Z)">Отмена</button>
+      <button id="btnHint" title="Показать ход (H)">Подсказка</button>
+      <button id="btnRestart" title="Начать этот расклад заново">Заново</button>
+      <button id="btnNew" class="accent" title="Новая игра (N)">Новая</button>
+      <button id="btnSkin" class="icon" title="Сменить стол" aria-label="Сменить стол"><svg viewBox="0 0 24 24"><circle cx="9" cy="9.5" r="5"/><circle cx="15" cy="9.5" r="5"/><circle cx="12" cy="15" r="5"/></svg></button>
+      <button id="btnSound" class="icon" aria-pressed="true" title="Звук" aria-label="Звук"><svg viewBox="0 0 24 24"><path d="M4 9.5v5h3.5L12 18V6L7.5 9.5H4Z"/><path class="wave" d="M15.5 9a4.5 4.5 0 0 1 0 6M18 6.5a8 8 0 0 1 0 11"/><path class="mute" d="M16 9.5l5 5M21 9.5l-5 5"/></svg></button>
+    </div>
+  </header>
+  <main class="table">
+    <svg id="web" viewBox="0 0 100 100" aria-hidden="true"></svg>
+    <svg id="spider" viewBox="0 0 40 130" aria-hidden="true"><line x1="20" y1="-80" x2="20" y2="96"/><path d="M16 100Q7 93 4 101M15 103Q4 101 2 110M15 106Q5 109 4 118M16 109Q10 116 11 124M24 100Q33 93 36 101M25 103Q36 101 38 110M25 106Q35 109 36 118M24 109Q30 116 29 124"/><circle cx="20" cy="98" r="4.5"/><ellipse cx="20" cy="109" rx="7" ry="8.5"/></svg>
+    <div id="board" aria-label="Игровой стол"></div>
+  </main>
+</div>
+
+<canvas id="fx"></canvas>
+<div id="toast" role="status" aria-live="polite"></div>
+
+<div class="modal" id="dlgNew" hidden>
+  <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="dlgNewT">
+    <h2 id="dlgNewT">Новая игра</h2>
+    <p>Соберите восемь рядов от короля до туза одной масти. Чем больше мастей, тем труднее.</p>
+    <div class="opts" id="opts"></div>
+    <label class="check" for="chkSolv"><input type="checkbox" id="chkSolv" checked> Только решаемые расклады <small>1 и 2 масти</small></label>
+    <label class="seed" for="seedIn">Номер расклада <input id="seedIn" inputmode="numeric" maxlength="6" placeholder="случайный" autocomplete="off"></label>
+    <p class="keys">Клик по карте переносит её на лучшее место. Клавиши: Z — отмена, H — подсказка, D — раздать, N — новая игра.</p>
+    <div class="row"><button id="btnCloseNew">Вернуться к игре</button></div>
+  </div>
+</div>
+
+<div class="modal" id="dlgWin" hidden>
+  <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="dlgWinT">
+    <h2 id="dlgWinT">Пасьянс сошёлся!</h2>
+    <div class="result">
+      <div class="stat" style="align-items:flex-start"><span>Счёт</span><b id="wScore"></b></div>
+      <div class="stat" style="align-items:flex-start"><span>Ходы</span><b id="wMoves"></b></div>
+      <div class="stat" style="align-items:flex-start"><span>Время</span><b id="wTime"></b></div>
+    </div>
+    <p id="wNote"></p>
+    <div class="row"><button id="btnWinClose">Посмотреть стол</button><button id="btnWinNew" class="accent">Новая игра</button></div>
+  </div>
+</div>
+<!-- body:end -->
+<script type="module" src="src/app.js"></script>
+</body>
+</html>

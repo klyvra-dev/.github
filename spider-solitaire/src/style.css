@@ -1,0 +1,160 @@
+/* Layout: one-screen card table. Thin HUD on top, the felt fills the rest; every card is an absolutely placed element that glides between piles. */
+:root{
+  color-scheme:dark;
+  --table:#243052; --table-deep:#131a2d; --panel:#1f2845;
+  --line:rgba(205,215,245,.16); --ink:#e9ecf6; --muted:#9ca6c2;
+  --card:#f7f2e6; --card-edge:#cfc5ae; --red:#c22f3b; --black:#1b2031;
+  --back:#1d7377; --back-deep:#124b4f;
+  --accent:#f1b94b; --accent-ink:#2a1f05;
+  --display:'Unbounded','Manrope',system-ui,sans-serif;
+  --body:'Manrope',system-ui,-apple-system,'Segoe UI',sans-serif;
+  --rank:'Oswald','Arial Narrow','Roboto Condensed',sans-serif;
+}
+:root[data-skin="emerald"]{--table:#1f5c48; --table-deep:#0c2a21; --panel:#173a30; --back:#8f2b3c; --back-deep:#5a1524; --accent:#f3c75a}
+:root[data-skin="bordeaux"]{--table:#5c2335; --table-deep:#230c15; --panel:#3b1825; --back:#2a4675; --back-deep:#16284a; --accent:#f0c06a}
+html,body{height:100%}
+body{
+  background:radial-gradient(120% 85% at 50% 0%,var(--table),var(--table-deep)) fixed var(--table-deep);
+  color:var(--ink); font-family:var(--body); font-size:14px;
+  padding-left:max(16px,env(safe-area-inset-left,0px)); padding-right:max(16px,env(safe-area-inset-right,0px));
+  padding-block:10px; box-sizing:border-box; overflow:hidden; overscroll-behavior:none;
+}
+.app{height:100%; display:flex; flex-direction:column; gap:10px}
+
+.hud{display:flex; flex-wrap:wrap; align-items:center; gap:8px 20px}
+.brand{font:600 17px/1 var(--display); letter-spacing:.01em; display:flex; align-items:baseline; gap:10px}
+.brand small{font:700 11px/1 var(--body); color:var(--accent); letter-spacing:.08em; text-transform:uppercase}
+.stats{display:flex; gap:18px; margin-left:auto}
+.stat{display:flex; flex-direction:column; gap:3px; align-items:flex-end}
+.stat span{font-size:10px; letter-spacing:.09em; text-transform:uppercase; color:var(--muted)}
+.stat b{font:700 16px/1 var(--body); font-variant-numeric:tabular-nums; min-width:4ch; text-align:right}
+#time{min-width:5ch}
+.result .stat b{min-width:0; text-align:left}
+.stat b.bump{animation:bump .35s}
+@keyframes bump{40%{transform:scale(1.25); color:var(--accent)}}
+.tools{display:flex; gap:6px; flex-wrap:wrap}
+button{font:700 13px/1 var(--body); color:var(--ink); background:rgba(255,255,255,.07); border:1px solid var(--line);
+  border-radius:8px; padding:9px 12px; cursor:pointer; transition:background .15s,transform .1s}
+button:hover{background:rgba(255,255,255,.13)}
+button:active{transform:translateY(1px)}
+button:focus-visible{outline:2px solid var(--accent); outline-offset:2px}
+button:disabled{opacity:.4; cursor:default}
+button.accent{background:var(--accent); color:var(--accent-ink); border-color:transparent}
+button.accent:hover{background:#f6c868}
+button.icon{padding:6px 9px}
+button.icon svg{width:19px; height:19px; display:block; fill:none; stroke:currentColor; stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round}
+button[aria-pressed="false"]{color:var(--muted)}
+button[aria-pressed="false"] .wave,button[aria-pressed="true"] .mute{display:none}
+@media (max-width:720px){
+  .stats{gap:14px}
+  .tools{width:100%}
+  .tools button{flex:1; padding:9px 4px; font-size:12px}
+  .tools button.icon{flex:none; padding:6px 8px}
+}
+
+.table{flex:1; min-height:0; position:relative}
+#web{position:absolute; right:-16px; top:-6px; width:min(46vmin,360px); height:min(46vmin,360px); opacity:.13; pointer-events:none}
+#web path{fill:none; stroke:var(--ink); stroke-width:.5}
+#spider{position:absolute; right:calc(min(46vmin,360px)*.4); top:-4px; width:min(6.5vmin,40px); overflow:visible; opacity:.38; pointer-events:none;
+  transform-origin:50% -60px; animation:sway 8s ease-in-out infinite}
+#spider line,#spider path{stroke:var(--ink); stroke-width:1.1; fill:none; stroke-linecap:round}
+#spider circle,#spider ellipse{fill:var(--ink)}
+#spider.bob{animation:bob .7s ease-out}
+@keyframes sway{0%,100%{transform:rotate(-3deg) translateY(-22px)}50%{transform:rotate(3deg) translateY(8px)}}
+@keyframes bob{0%{transform:translateY(-22px)}40%{transform:translateY(34px)}100%{transform:translateY(-22px)}}
+#board{position:absolute; inset:0; user-select:none; -webkit-user-select:none; touch-action:none}
+
+.slot{position:absolute; left:0; top:0; width:1em; height:1.4em; box-sizing:border-box; border-radius:.08em;
+  border:1.5px dashed var(--line); transition:border-color .15s,background .15s}
+.slot.found{border-style:solid; border-color:rgba(205,215,245,.09)}
+.slot.can{border-color:rgba(241,185,75,.55)}
+.slot.target,.slot.hint-dst{border-color:var(--accent); background:rgba(241,185,75,.16)}
+
+.card{position:absolute; left:0; top:0; width:1em; height:1.4em; cursor:pointer;
+  transition:transform .3s cubic-bezier(.2,.85,.25,1) var(--d,0ms)}
+.flip{position:absolute; inset:0}
+.face,.back{position:absolute; inset:0; box-sizing:border-box; border-radius:.08em}
+/* 2D flip: the card squeezes to a line and the back is swapped at the midpoint. No 3D layers, so 104 cards stay cheap. */
+.back{transition:opacity 0s linear calc(var(--d,0ms) + 140ms)}
+.card.up .back{opacity:0}
+.card.turn .flip{animation:turn .28s ease-in-out var(--d,0ms)}
+@keyframes turn{50%{transform:scaleX(.03)}}
+.face{background:linear-gradient(160deg,#fffaf0,var(--card)); color:var(--black); border:1px solid var(--card-edge);
+  box-shadow:0 -1px 2px rgba(10,14,30,.28); transition:filter .2s,box-shadow .15s}
+.card.red .face{color:var(--red)}
+.back{border:1px solid rgba(0,0,0,.4);
+  background:
+    repeating-linear-gradient(45deg,rgba(255,255,255,.13) 0 1px,transparent 1px .1em),
+    repeating-linear-gradient(-45deg,rgba(255,255,255,.13) 0 1px,transparent 1px .1em),
+    linear-gradient(160deg,var(--back),var(--back-deep));
+  box-shadow:inset 0 0 0 .045em var(--back-deep),inset 0 0 0 .06em rgba(255,255,255,.4),0 -1px 2px rgba(10,14,30,.3)}
+.idx{position:absolute; left:.2em; top:.14em; display:flex; align-items:center; gap:.08em; font:500 .31em/1 var(--rank); letter-spacing:-.02em}
+.idx svg{width:.78em; height:.78em}
+.face svg{fill:currentColor; display:block}
+.idx.br{display:none}
+.rich .idx.br{display:flex; left:auto; top:auto; right:.2em; bottom:.14em; transform:rotate(180deg)}
+.pip{position:absolute; left:50%; top:60%; width:.5em; height:.5em; transform:translate(-50%,-50%)}
+.rich .pip{top:50%}
+.card.ace .pip{width:.58em; height:.58em}
+.medal{position:absolute; left:.17em; right:.17em; top:.44em; bottom:.44em; border-radius:.05em; display:grid; place-items:center;
+  border:1px solid color-mix(in srgb,currentColor 45%,transparent); background:color-mix(in srgb,currentColor 9%,transparent)}
+.medal b{font:500 .42em/1 var(--rank)}
+.medal .mp{position:absolute; width:.14em; height:.14em}
+.medal .mp.a{right:.04em; top:.04em}
+.medal .mp.b{left:.04em; bottom:.04em; transform:rotate(180deg)}
+#board:not(.rich) .medal{top:.5em; bottom:.12em}
+.back::after{content:""; position:absolute; inset:.15em; border-radius:.04em; border:1px solid rgba(255,255,255,.38);
+  background:radial-gradient(circle at 50% 50%,rgba(255,255,255,.4) 0 .045em,transparent .05em),
+    repeating-radial-gradient(circle at 50% 50%,var(--back-deep) 0 .09em,rgba(255,255,255,.22) .09em .105em)}
+.card.locked .face{background:linear-gradient(160deg,#e2ddd0,#d2ccbd)}
+.card.can .face{box-shadow:0 0 0 2px rgba(241,185,75,.6)}
+.card.target .face,.card.hint-dst .face{box-shadow:0 0 0 3px var(--accent),0 0 .25em var(--accent)}
+.card.hint-src .face,.card.hint-src .back{animation:glow .6s ease-in-out 3}
+@keyframes glow{50%{box-shadow:0 0 0 3px var(--accent),0 0 .3em var(--accent); filter:brightness(1.08)}}
+.card.drag{transition:none; z-index:5000!important; cursor:grabbing; will-change:transform}
+.card.drag .face{box-shadow:0 .1em .26em rgba(5,8,20,.6)}
+.card.drag .flip{transform:translateY(-.04em) scale(1.04); transition:transform .12s ease}
+.card.fly{transition:none; z-index:4000!important; will-change:transform}
+.card.land .flip{animation:land .22s .3s}
+@keyframes land{0%,100%{transform:none}45%{transform:scale(.975)}}
+.card.gold .face{animation:gold .42s ease-in-out}
+@keyframes gold{50%{box-shadow:0 0 0 3px var(--accent),0 0 .35em var(--accent); filter:brightness(1.12)}}
+.pop{position:absolute; left:0; top:0; z-index:6000; pointer-events:none; font:600 .3em/1 var(--display); color:var(--accent);
+  text-shadow:0 2px 8px rgba(0,0,0,.6); animation:rise 1.2s ease-out forwards}
+@keyframes rise{0%{opacity:0; transform:translate(-50%,.6em) scale(.6)}18%{opacity:1; transform:translate(-50%,0) scale(1.1)}100%{opacity:0; transform:translate(-50%,-1.6em)}}
+.card.shake .flip{animation:shake .32s}
+@keyframes shake{20%{transform:translateX(-.06em)}50%{transform:translateX(.06em)}80%{transform:translateX(-.03em)}}
+.modal[hidden]{display:none}
+.noanim .card,.noanim .flip,.noanim .back{transition:none!important}
+
+#toast{position:fixed; left:50%; bottom:calc(22px + env(safe-area-inset-bottom,0px)); transform:translate(-50%,20px); opacity:0; pointer-events:none;
+  background:var(--panel); border:1px solid var(--line); color:var(--ink); padding:10px 16px; border-radius:10px; font-weight:700;
+  max-width:calc(100% - 32px); text-align:center; transition:opacity .2s,transform .2s; z-index:8000; box-shadow:0 8px 24px rgba(0,0,0,.4)}
+#toast.show{opacity:1; transform:translate(-50%,0)}
+#fx{position:fixed; inset:0; width:100%; height:100%; pointer-events:none; z-index:8500}
+
+.modal{position:fixed; inset:0; display:grid; place-items:center; background:rgba(8,11,22,.66); z-index:9000; padding:16px; overflow:auto}
+.sheet{background:var(--panel); border:1px solid var(--line); border-radius:14px; padding:22px; width:100%; max-width:430px; box-sizing:border-box;
+  display:flex; flex-direction:column; gap:14px; box-shadow:0 20px 60px rgba(0,0,0,.5); animation:pop .25s cubic-bezier(.2,.9,.3,1.2)}
+@keyframes pop{from{transform:scale(.92); opacity:0}}
+.sheet h2{margin:0; font:600 19px/1.25 var(--display); text-wrap:balance}
+.sheet p{margin:0; color:var(--muted); line-height:1.5}
+.opts{display:flex; flex-direction:column; gap:8px}
+.opt{display:grid; grid-template-columns:auto 1fr; gap:4px 12px; align-items:center; text-align:left; padding:12px 14px}
+.opt .suits{grid-row:span 2; display:flex; gap:2px; min-width:58px}
+.opt .suits svg{width:14px; height:14px}
+.opt strong{font-size:14px}
+.opt em{font-style:normal; font-weight:500; font-size:12px; color:var(--muted); font-variant-numeric:tabular-nums}
+.result{display:flex; gap:22px}
+.row{display:flex; gap:8px; justify-content:flex-end; flex-wrap:wrap}
+.keys{font-size:12px}
+.check{display:flex; align-items:center; gap:10px; font-weight:700; cursor:pointer}
+.check input{width:18px; height:18px; accent-color:var(--accent); margin:0}
+.check small{font-weight:500; color:var(--muted)}
+.seed{display:flex; align-items:center; gap:10px; color:var(--muted); font-size:13px}
+.seed input{flex:1; min-width:0; font:700 14px var(--body); color:var(--ink); background:rgba(0,0,0,.25); border:1px solid var(--line); border-radius:8px; padding:9px 10px}
+.seed input:focus-visible{outline:2px solid var(--accent); outline-offset:1px}
+@media (prefers-reduced-motion:reduce){
+  .card,.flip{transition-duration:.01s!important}
+  .sheet,.card.shake .flip,.stat b.bump,#spider,.card.land .flip{animation:none}
+}

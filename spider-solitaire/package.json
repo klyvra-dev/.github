@@ -1,0 +1,12 @@
+{
+  "name": "spider-solitaire",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Классический пасьянс «Паук» для браузера: без зависимостей, с решаемыми раскладами, подсказками и статистикой.",
+  "scripts": {
+    "start": "python3 -m http.server 8080",
+    "test": "node --test test/*.test.js",
+    "build": "node scripts/build.mjs"
+  }
+}
