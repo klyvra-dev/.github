@@ -450,7 +450,8 @@ board.addEventListener('pointermove', e => {
   if (!drag.moved) {
     if (Math.hypot(dx, dy) < 6) return;
     drag.moved = true;
-    drag.ids.forEach(id => els[id].classList.add('drag'));
+    // keep the picked-up cards stacked in column order, above everything else
+    drag.ids.forEach((id, n) => { const el = els[id]; clearTimeout(el._zt); el._fly = false; el.classList.add('drag'); el.style.zIndex = 5000 + n; });
     for (let t = 0; t < 10; t++) if (canDrop(drag.c, drag.i, t)) {
       const tc = S.cols[t];
       (tc.length ? els[tc[tc.length - 1].id] : colSlots[t]).classList.add('can');
