@@ -183,6 +183,9 @@ function hud() {
   $('#moves').textContent = S.moves;
   $('#time').textContent = fmt(S.time);
   $('#deals').textContent = Math.ceil(S.stock.length / 10);
+  $('#btnDeal').disabled = !S.stock.length || S.won;
+  document.querySelectorAll('#runs i').forEach((dot, n) => dot.classList.toggle('on', n < S.found.length));
+  $('#runs').setAttribute('aria-label', `Собрано рядов: ${S.found.length} из 8`);
   $('#diffTag').textContent = DIFF[S.suits] + (S.daily ? ' · расклад дня' : (S.seed ? ' · № ' + S.seed : '') + (S.solvable ? ' · решаемый' : ''));
   $('#btnUndo').disabled = !history.length || S.won;
   $('#btnHint').disabled = S.won;
@@ -382,13 +385,13 @@ function win() {
 function closeModals() { $('#dlgNew').hidden = true; $('#dlgWin').hidden = true; }
 function openNew() {
   $('#dlgWin').hidden = true;
-  const names = { 1: 'Одна масть', 2: 'Две масти', 4: 'Четыре масти' }, lvl = { 1: 'лёгкая', 2: 'средняя', 4: 'сложная' };
+  const names = { 1: 'Одна масть', 2: 'Две масти', 4: 'Четыре масти' }, lvl = { 1: 'Лёгкая', 2: 'Средняя', 4: 'Сложная' };
   $('#opts').innerHTML = [1, 2, 4].map(n => {
     const st = stats[n];
     const icons = SUITSETS[n].map(s => `<svg viewBox="0 0 100 100" style="fill:var(--${s % 2 ? 'red' : 'ink'})"><use href="#su${s}"/></svg>`).join('');
-    const line = st.p ? `Побед ${st.w} из ${st.p} (${Math.round(st.w / st.p * 100)}%)` + (st.best ? ` · рекорд ${st.best} · ${fmt(st.time)}` : '') + (st.max > 1 ? ` · серия ${st.max}` : '') : 'Ещё не играли';
-    return `<button class="opt" data-suits="${n}" id="opt${n}"><span class="suits">${icons}</span><strong>${names[n]} — ${lvl[n]}</strong><em>${line}</em></button>`;
-  }).join('') + `<button class="opt" id="optDaily"><span class="suits"><svg viewBox="0 0 100 100" style="fill:var(--accent)"><use href="#su0"/></svg><svg viewBox="0 0 100 100" style="fill:var(--accent)"><use href="#su1"/></svg></span><strong>Расклад дня — две масти</strong><em>${stats.daily[dayKey()] ? 'Сегодня уже собран' : 'Один на всех, точно сходится'}${dailyStreak() ? ' · дней подряд: ' + dailyStreak() : ''}</em></button>`;
+    const line = st.p ? `побед ${st.w} из ${st.p} (${Math.round(st.w / st.p * 100)}%)` + (st.best ? ` · рекорд ${st.best} · ${fmt(st.time)}` : '') + (st.max > 1 ? ` · серия ${st.max}` : '') : 'ещё не играли';
+    return `<button class="opt" data-suits="${n}" id="opt${n}"><span class="suits">${icons}</span><strong>${names[n]}</strong><em>${lvl[n]} · ${line}</em></button>`;
+  }).join('') + `<button class="opt" id="optDaily"><span class="suits"><svg viewBox="0 0 100 100" style="fill:var(--accent)"><use href="#su0"/></svg><svg viewBox="0 0 100 100" style="fill:var(--accent)"><use href="#su1"/></svg></span><strong>Расклад дня</strong><em>${stats.daily[dayKey()] ? 'Сегодня уже собран' : 'Две масти · один на всех, точно сходится'}${dailyStreak() ? ' · дней подряд: ' + dailyStreak() : ''}</em></button>`;
   $('#chkSolv').checked = solvOn;
   $('#seedIn').value = '';
   $('#dlgNew').hidden = false;
@@ -405,6 +408,7 @@ $('#btnWinNew').onclick = openNew;
 $('#btnNew').onclick = openNew;
 $('#btnUndo').onclick = undo;
 $('#btnHint').onclick = hint;
+$('#btnDeal').onclick = deal;
 $('#btnRestart').onclick = restart;
 const bs = $('#btnSound');
 bs.setAttribute('aria-pressed', soundOn);
