@@ -1,13 +1,13 @@
 import * as E from './engine.js';
 import { solve } from './solver.js';
+import * as M from './meta.js';
 
 const $ = s => document.querySelector(s);
 const board = $('#board');
 const RANKS = ['', 'A', '2', '3', '4', '5', '6', '7', '8', '9', '10', 'J', 'Q', 'K'];
 const SUITSETS = E.SUIT_SETS;
 const DIFF = { 1: '1 масть', 2: '2 масти', 4: '4 масти' };
-const SAVE_KEY = 'spider.game.v1', STATS_KEY = 'spider.stats.v1', SOUND_KEY = 'spider.sound', SKIN_KEY = 'spider.skin';
-const SKINS = [['night', 'Полночь'], ['emerald', 'Изумруд'], ['bordeaux', 'Бордо']];
+const SAVE_KEY = 'spider.game.v1', STATS_KEY = 'spider.stats.v1', SOUND_KEY = 'spider.sound', SKIN_KEY = 'spider.skin', PROFILE_KEY = 'spider.profile.v1';
 
 let S = null;            // game state
 let history = [];        // snapshots for undo
@@ -24,14 +24,29 @@ let stats = store.get(STATS_KEY) || {};
 for (const n of [1, 2, 4]) stats[n] = Object.assign({ p: 0, w: 0, best: 0, time: 0, cur: 0, max: 0, minMoves: 0 }, stats[n]);
 stats.daily = stats.daily || {};
 let solvOn = store.get('spider.solv') !== false;
+const keyOf = x => x.getFullYear() + '-' + String(x.getMonth() + 1).padStart(2, '0') + '-' + String(x.getDate()).padStart(2, '0');
+const dayKey = () => keyOf(new Date());
 function dailyStreak() {
   let n = 0;
   const d = new Date();
-  const key = x => x.getFullYear() + '-' + String(x.getMonth() + 1).padStart(2, '0') + '-' + String(x.getDate()).padStart(2, '0');
-  if (!stats.daily[key(d)]) d.setDate(d.getDate() - 1);
-  while (stats.daily[key(d)]) { n++; d.setDate(d.getDate() - 1); }
+  if (!stats.daily[keyOf(d)]) d.setDate(d.getDate() - 1);
+  while (stats.daily[keyOf(d)]) { n++; d.setDate(d.getDate() - 1); }
   return n;
 }
+const profile = M.normalize(store.get(PROFILE_KEY));
+if (!store.get(PROFILE_KEY) && store.get(SKIN_KEY)) profile.table = store.get(SKIN_KEY);
+const saveProfile = () => store.set(PROFILE_KEY, profile);
+/* Reports a game event to the progression layer and announces what it earned mid-game. */
+function emit(ev) {
+  const r = M.applyEvent(profile, { ...ev, day: dayKey() });
+  saveProfile();
+  if (ev.type !== 'win') {
+    if (r.levelUp) toast(`Новый уровень: ${r.levelUp}!`);
+    else if (r.goals.length) toast(`Цель выполнена: ${r.goals[0]} · +${M.XP.goal} XP`);
+  }
+  return r;
+}
+const buzz = p => { try { if (soundOn && navigator.vibrate) navigator.vibrate(p); } catch (e) {} };
 let soundOn = store.get(SOUND_KEY) !== false;
 
 const rankOf = E.rankOf;
@@ -92,7 +107,7 @@ const canDrop = (c, i, t) => E.canDrop(S, c, i, t);
 const legalMoves = () => E.legalMoves(S);
 const findComplete = () => E.findComplete(S);
 function serialize() {
-  return { v: 1, suits: S.suits, seed: S.seed, solvable: S.solvable, daily: S.daily, snap: snap(), hist: history.slice(-250),
+  return { v: 1, suits: S.suits, seed: S.seed, solvable: S.solvable, daily: S.daily, journey: S.journey, hints: S.hints, undos: S.undos, snap: snap(), hist: history.slice(-250),
     initial: S.initial, moves: S.moves, time: S.time, started: S.started, won: S.won };
 }
 function save() { store.set(SAVE_KEY, serialize()); }
@@ -186,7 +201,8 @@ function hud() {
   $('#btnDeal').disabled = !S.stock.length || S.won;
   document.querySelectorAll('#runs i').forEach((dot, n) => dot.classList.toggle('on', n < S.found.length));
   $('#runs').setAttribute('aria-label', `Собрано рядов: ${S.found.length} из 8`);
-  $('#diffTag').textContent = DIFF[S.suits] + (S.daily ? ' · расклад дня' : (S.seed ? ' · № ' + S.seed : '') + (S.solvable ? ' · решаемый' : ''));
+  $('#diffTag').textContent = S.journey ? `Путь · уровень ${S.journey} · ${DIFF[S.suits]}`
+    : DIFF[S.suits] + (S.daily ? ' · расклад дня' : (S.seed ? ' · № ' + S.seed : '') + (S.solvable ? ' · решаемый' : ''));
   $('#btnUndo').disabled = !history.length || S.won;
   $('#btnHint').disabled = S.won;
 }
@@ -223,6 +239,7 @@ function settle() {
   setTimeout(() => {
     if (findComplete() !== c) { board.querySelectorAll('.gold').forEach(e => e.classList.remove('gold')); settle(); return; }
     const ids = E.collect(S, c);
+    emit({ type: 'run' }); buzz([12, 40, 12]);
     const order = new Map(ids.map((id, n) => [id, (12 - n) * 45]));
     layout(id => order.get(id));
     sfx.complete(); hud();
@@ -243,8 +260,11 @@ function popScore(f) {
 function doMove(c, i, t) {
   if (busy || !canDrop(c, i, t)) return;
   history.push(snap());
+  const hidden = i > 0 && !S.cols[c][i - 1].up;
   const run = E.applyMove(S, c, i, t);
-  step(); layout(); sfx.move(); hud();
+  step(); layout(); sfx.move(); buzz(8); hud();
+  emit({ type: 'move' });
+  if (hidden) emit({ type: 'reveal' });
   run.forEach(k => { const el = els[k.id]; el.classList.remove('land'); void el.offsetWidth; el.classList.add('land'); });
   settle();
 }
@@ -257,7 +277,7 @@ function deal() {
   }
   history.push(snap());
   const dealt = E.dealRow(S), n = dealt.length, d = new Map(dealt.map((id, c) => [id, c * 60]));
-  step(); busy = true;
+  step(); busy = true; emit({ type: 'move' });
   layout(id => d.get(id));
   sfx.deal(n); hud();
   setTimeout(settle, n * 60 + 300);
@@ -266,7 +286,7 @@ function undo() {
   if (busy || S.won || !history.length) return;
   clearHint();
   restore(history.pop());
-  S.moves++; hintList = null;
+  S.moves++; S.undos++; hintList = null;
   layout(); sfx.undo(); hud(); save();
 }
 function autoMove(c, i) {
@@ -285,7 +305,7 @@ function hint() {
   if (busy || S.won) return;
   clearHint();
   if (!hintList) { hintList = legalMoves().filter(m => m.s > 0).sort((a, b) => b.s - a.s); hintIdx = 0; }
-  sfx.hint();
+  sfx.hint(); S.hints++;
   const sp = $('#spider'); sp.classList.remove('bob'); void sp.getBoundingClientRect(); sp.classList.add('bob');
   setTimeout(() => sp.classList.remove('bob'), 720);
   if (hintList.length) { showHint(hintList[hintIdx++ % hintList.length]); return; }
@@ -303,41 +323,43 @@ function restart() {
   if (busy || !S.initial) return;
   clearHint(); closeModals(); stopFx();
   restore(S.initial);
-  history = []; S.moves = 0; S.time = 0; S.won = false; hintList = null;
+  history = []; S.moves = 0; S.time = 0; S.won = false; S.hints = 0; S.undos = 0; hintList = null;
   layout(); hud(); save();
   toast('Расклад начат заново.');
 }
-const dayKey = () => { const d = new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); };
 const pause = ms => new Promise(r => setTimeout(r, ms));
 let searching = false;
-/* Picks the deal. In "solvable" mode it keeps drawing deal numbers until the solver wins one. */
-async function startNew(suits, seed, daily) {
+/* Picks the deal. Daily and journey deals are fixed numbers everyone shares; in "solvable" mode a free game
+   keeps drawing numbers until the solver wins one. */
+async function startNew(suits, seed, mode = {}) {
   if (searching) return;
-  closeModals();
+  closeModals(); showHome(false);
+  const fixed = mode.daily ? +dayKey().replace(/-/g, '') * 16 : mode.journey ? M.journeySeedBase(mode.journey) : 0;
   let solvable = false;
-  if (suits < 4 && (daily || (!seed && solvOn))) {
+  if (suits < 4 && (fixed || (!seed && solvOn))) {
     searching = true;
     toast('Подбираю решаемый расклад…');
     await pause(40);
-    const base = +dayKey().replace(/-/g, '') * 16, t0 = performance.now();
+    const t0 = performance.now();
     for (let k = 0; k < 12; k++) {
-      const cand = daily ? base + k : 1 + Math.floor(Math.random() * 999999);
+      const cand = fixed ? fixed + k : 1 + Math.floor(Math.random() * 999999);
       if (solve(E.newDeal(suits, cand), { playouts: suits === 1 ? 30 : 120, seed: cand })) { seed = cand; solvable = true; break; }
-      if (!daily && performance.now() - t0 > 2500) break;
+      if (!fixed && performance.now() - t0 > 2500) break;
       await pause(0);
     }
     searching = false;
-    if (!solvable) seed = daily ? base : 0;
+    if (!solvable) seed = fixed || 0;
   }
-  newGame(suits, seed, { solvable, daily: daily ? dayKey() : '' });
-  if (daily) toast('Расклад дня: один и тот же у всех игроков.');
+  newGame(suits, seed, { solvable, daily: mode.daily ? dayKey() : '', journey: mode.journey || 0 });
+  if (mode.journey) toast(`Путь · уровень ${mode.journey}`);
+  else if (mode.daily) toast('Расклад дня: один и тот же у всех игроков.');
   else if (solvable) toast('Этот расклад точно сходится.');
 }
 function newGame(suits, seed, extra) {
   closeModals(); clearHint(); stopFx();
   if (S && S.started && !S.won) { stats[S.suits].cur = 0; store.set(STATS_KEY, stats); }
   seed = seed > 0 ? seed : 1 + Math.floor(Math.random() * 999999);
-  S = Object.assign(E.newDeal(suits, seed), { time: 0, started: false, won: false, solvable: false, daily: '' }, extra);
+  S = Object.assign(E.newDeal(suits, seed), { time: 0, started: false, won: false, solvable: false, daily: '', journey: 0, hints: 0, undos: 0 }, extra);
   S.initial = snap();
   history = []; hintList = null; lastScore = null;
   buildBoard(); geometry();
@@ -357,7 +379,7 @@ function newGame(suits, seed, extra) {
 function loadGame(d) {
   if (!d || d.v !== 1 || !d.snap || !SUITSETS[d.suits]) return false;
   try {
-    S = { suits: d.suits, seed: d.seed || 0, solvable: !!d.solvable, daily: d.daily || '', moves: d.moves | 0, time: d.time | 0, started: !!d.started, won: !!d.won, initial: d.initial };
+    S = { suits: d.suits, seed: d.seed || 0, solvable: !!d.solvable, daily: d.daily || '', journey: d.journey | 0, hints: d.hints | 0, undos: d.undos | 0, moves: d.moves | 0, time: d.time | 0, started: !!d.started, won: !!d.won, initial: d.initial };
     restore(d.snap);
     if (S.cols.length !== 10) return false;
     history = Array.isArray(d.hist) ? d.hist : [];
@@ -375,14 +397,39 @@ function win() {
   if (S.daily) stats.daily[S.daily] = true;
   st.time = st.time ? Math.min(st.time, S.time) : S.time;
   store.set(STATS_KEY, stats); save(); hud();
+  const lvBefore = M.levelOf(profile.xp);
+  const r = emit({ type: 'win', suits: S.suits, time: S.time, hints: S.hints, undos: S.undos, daily: !!S.daily, dailyStreak: dailyStreak(), journey: S.journey });
+  const lv = M.levelOf(profile.xp);
+  $('#dlgWinT').textContent = S.journey ? `Уровень ${S.journey} пройден!` : S.daily ? 'Расклад дня собран!' : 'Пасьянс сошёлся!';
+  $('#wStars').hidden = !S.journey;
+  $('#wStars').innerHTML = [1, 2, 3].map(n => `<i class="${n <= r.stars ? 'on' : ''}" style="animation-delay:${n * .18}s">★</i>`).join('');
   $('#wScore').textContent = sc; $('#wMoves').textContent = S.moves; $('#wTime').textContent = fmt(S.time);
-  $('#wNote').textContent = (record ? 'Новый рекорд на этой сложности. ' : `Ваш рекорд — ${st.best}. `) + `Побед: ${st.w} из ${st.p}, серия: ${st.cur}.` + (S.daily ? ` Расклады дня подряд: ${dailyStreak()}.` : '');
-  sfx.win(); confetti(); startFountain();
-  setTimeout(() => { if (S.won) { $('#dlgWin').hidden = false; $('#btnWinNew').focus(); } }, calm() ? 700 : 2600);
+  $('#wXp').textContent = `+${r.xp} XP`;
+  $('#wLevel').textContent = `Уровень ${lv.level}`;
+  const bar = $('#wBar');
+  bar.style.transition = 'none';
+  bar.style.width = (r.levelUp ? 0 : lvBefore.into / lvBefore.need * 100) + '%';
+  const rewards = [
+    ...(r.levelUp ? [`Новый уровень: ${r.levelUp}`] : []),
+    ...r.unlocked.map(u => `Открыто: ${u}`),
+    ...r.goals.map(g => `Цель дня: ${g}`),
+    ...r.achievements.map(a => `Награда: ${a}`),
+    ...(record ? ['Новый рекорд на этой сложности'] : [])
+  ];
+  $('#wRewards').innerHTML = rewards.map(t => `<li>${t}</li>`).join('');
+  $('#wRewards').hidden = !rewards.length;
+  $('#wNote').textContent = `Побед: ${st.w} из ${st.p}, серия: ${st.cur}.` + (S.daily ? ` Расклады дня подряд: ${dailyStreak()}.` : '');
+  $('#btnWinNew').textContent = S.journey ? `Уровень ${profile.journey.level}` : 'Ещё партию';
+  sfx.win(); buzz([20, 60, 20, 60, 40]); confetti(); startFountain();
+  setTimeout(() => {
+    if (!S.won) return;
+    $('#dlgWin').hidden = false; $('#btnWinNew').focus();
+    setTimeout(() => { bar.style.transition = ''; bar.style.width = lv.into / lv.need * 100 + '%'; }, 80);
+  }, calm() ? 700 : 2600);
 }
 
 /* ---------- dialogs ---------- */
-function closeModals() { $('#dlgNew').hidden = true; $('#dlgWin').hidden = true; }
+function closeModals() { document.querySelectorAll('.modal').forEach(m => { m.hidden = true; }); }
 function openNew() {
   $('#dlgWin').hidden = true;
   const names = { 1: 'Одна масть', 2: 'Две масти', 4: 'Четыре масти' }, lvl = { 1: 'Лёгкая', 2: 'Средняя', 4: 'Сложная' };
@@ -398,13 +445,16 @@ function openNew() {
   $('#opt' + (S ? S.suits : 1)).focus();
 }
 $('#opts').addEventListener('click', e => { const b = e.target.closest('.opt'); if (!b) return;
-  if (b.id === 'optDaily') startNew(2, 0, true);
-  else startNew(+b.dataset.suits, parseInt($('#seedIn').value, 10) % 1000000 || 0, false);
+  if (b.id === 'optDaily') startNew(2, 0, { daily: true });
+  else startNew(+b.dataset.suits, parseInt($('#seedIn').value, 10) % 1000000 || 0);
 });
 $('#chkSolv').onchange = e => { solvOn = e.target.checked; store.set('spider.solv', solvOn); };
 $('#btnCloseNew').onclick = closeModals;
-$('#btnWinClose').onclick = closeModals;
-$('#btnWinNew').onclick = openNew;
+$('#btnWinClose').onclick = () => { closeModals(); showHome(true); };
+$('#btnWinNew').onclick = () => {
+  if (S.journey) startNew(M.journeySuits(profile.journey.level), 0, { journey: profile.journey.level });
+  else startNew(S.suits, 0);
+};
 $('#btnNew').onclick = openNew;
 $('#btnUndo').onclick = undo;
 $('#btnHint').onclick = hint;
@@ -413,14 +463,102 @@ $('#btnRestart').onclick = restart;
 const bs = $('#btnSound');
 bs.setAttribute('aria-pressed', soundOn);
 bs.onclick = () => { soundOn = !soundOn; bs.setAttribute('aria-pressed', soundOn); store.set(SOUND_KEY, soundOn); interacted = true; sfx.move(); };
-let skin = store.get(SKIN_KEY) || 'night';
-document.documentElement.dataset.skin = skin;
-$('#btnSkin').onclick = () => {
-  const n = (SKINS.findIndex(k => k[0] === skin) + 1) % SKINS.length;
-  skin = SKINS[n][0];
-  document.documentElement.dataset.skin = skin; store.set(SKIN_KEY, skin);
-  toast('Стол: ' + SKINS[n][1]);
-};
+
+/* ---------- look: table and card back ---------- */
+function applyLook() {
+  const back = M.BACKS.find(b => b.id === profile.back) || M.BACKS[0];
+  document.documentElement.dataset.skin = profile.table;
+  document.documentElement.style.setProperty('--back', back.a);
+  document.documentElement.style.setProperty('--back-deep', back.b);
+}
+applyLook();
+function openCollection() {
+  const lv = M.levelOf(profile.xp).level;
+  const item = (kind, u, cur) => `<button class="swatch k-${kind}${u.id === cur ? ' sel' : ''}" data-kind="${kind}" data-id="${u.id}" ${u.level > lv ? 'disabled' : ''}>` +
+    `<i style="background:linear-gradient(150deg,${kind === 'table' ? u.b : u.a},${kind === 'table' ? u.a : u.b})"></i><span>${u.name}</span><em>${u.level > lv ? 'Уровень ' + u.level : u.id === cur ? 'Выбрано' : 'Открыто'}</em></button>`;
+  $('#colBacks').innerHTML = M.BACKS.map(u => item('back', u, profile.back)).join('');
+  $('#colTables').innerHTML = M.TABLES.map(u => item('table', u, profile.table)).join('');
+  $('#dlgCol').hidden = false;
+}
+$('#dlgCol').addEventListener('click', e => {
+  const b = e.target.closest('.swatch');
+  if (!b) return;
+  profile[b.dataset.kind] = b.dataset.id;
+  saveProfile(); applyLook(); openCollection();
+});
+function openAch() {
+  $('#achList').innerHTML = M.ACHIEVEMENTS.map(a => `<li class="${profile.ach[a.id] ? 'on' : ''}"><i>${profile.ach[a.id] ? '★' : '☆'}</i><div><strong>${a.name}</strong><span>${a.text}</span></div></li>`).join('');
+  $('#dlgAch').hidden = false;
+}
+$('#btnSkin').onclick = openCollection;
+document.querySelectorAll('[data-close]').forEach(b => { b.onclick = closeModals; });
+
+/* ---------- home screen ---------- */
+const modeName = () => (S.journey ? `Путь · уровень ${S.journey}` : S.daily ? 'Расклад дня' : 'Свободная игра');
+function showHome(on) {
+  const h = $('#home');
+  if (on) renderHome();
+  h.hidden = !on;
+  if (on) h.scrollTop = 0;
+}
+function renderHome() {
+  const lv = M.levelOf(profile.xp), jl = profile.journey.level, today = dayKey();
+  const goals = M.ensureGoals(profile, today);
+  const stars = Object.values(profile.journey.stars).reduce((a, b) => a + b, 0);
+  const now = new Date(), dow = (now.getDay() + 6) % 7;
+  const week = ['Пн', 'Вт', 'Ср', 'Чт', 'Пт', 'Сб', 'Вс'].map((nm, i) => {
+    const d = new Date(now); d.setDate(now.getDate() - dow + i);
+    const done = stats.daily[keyOf(d)];
+    return `<div class="day${done ? ' done' : ''}${i === dow ? ' today' : ''}"><span>${nm}</span><i>${done ? '✓' : d.getDate()}</i></div>`;
+  }).join('');
+  const first = Math.max(1, jl - 2);
+  const path = Array.from({ length: 5 }, (_, k) => first + k).map(n => {
+    const s = profile.journey.stars[n] || 0;
+    return `<div class="node${n < jl ? ' done' : n === jl ? ' cur' : ''}"><b>${n}</b><span>${n < jl ? '★'.repeat(s) + '☆'.repeat(3 - s) : n === jl ? 'сейчас' : ''}</span></div>`;
+  }).join('');
+  const got = Object.keys(profile.ach).length, streak = dailyStreak();
+  $('#homeBody').innerHTML = `
+    <header class="home-top">
+      <span class="logo" aria-hidden="true"><svg viewBox="0 0 100 100"><use href="#su0"/></svg></span>
+      <div class="home-name"><strong>Паук</strong><span>Уровень ${lv.level} · ${lv.into} из ${lv.need} XP</span></div>
+      <div class="lvl" aria-hidden="true">${lv.level}</div>
+    </header>
+    <div class="xp" role="img" aria-label="До следующего уровня: ${lv.need - lv.into} XP"><i style="width:${lv.into / lv.need * 100}%"></i></div>
+    ${S && S.started && !S.won ? `<button class="panel resume" data-act="resume"><div><strong>Продолжить партию</strong><span>${modeName()} · ходов: ${S.moves} · ${fmt(S.time)}</span></div><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>` : ''}
+    <section class="panel hero">
+      <div class="panel-head"><h2>Путь</h2><span>★ ${stars}</span></div>
+      <div class="path">${path}</div>
+      <p>Уровень ${jl}: ${M.journeySuits(jl) === 1 ? 'одна масть' : 'две масти'}. Каждый расклад точно сходится.</p>
+      <button class="accent big" data-act="journey">Играть уровень ${jl}</button>
+    </section>
+    <section class="panel">
+      <div class="panel-head"><h2>Расклад дня</h2><span>${streak ? 'Дней подряд: ' + streak : 'Один на всех'}</span></div>
+      <div class="week">${week}</div>
+      <button class="big" data-act="daily">${stats.daily[today] ? 'Сегодня собран · сыграть ещё раз' : 'Играть · +' + (M.XP.win[2] + M.XP.daily) + ' XP'}</button>
+    </section>
+    <section class="panel">
+      <div class="panel-head"><h2>Цели дня</h2><span>+${M.XP.goal} XP за каждую</span></div>
+      <ul class="goals">${goals.map(g => `<li class="${g.got >= g.need ? 'done' : ''}"><div><span>${g.text}</span><b>${g.got >= g.need ? '✓' : g.got + ' / ' + g.need}</b></div><div class="xp"><i style="width:${g.got / g.need * 100}%"></i></div></li>`).join('')}</ul>
+    </section>
+    <div class="tiles">
+      <button data-act="free"><strong>Свободная игра</strong><span>1, 2 или 4 масти</span></button>
+      <button data-act="collection"><strong>Коллекция</strong><span>Столы и рубашки</span></button>
+      <button data-act="ach"><strong>Награды</strong><span>${got} из ${M.ACHIEVEMENTS.length}</span></button>
+    </div>`;
+}
+$('#homeBody').addEventListener('click', e => {
+  const b = e.target.closest('[data-act]');
+  if (!b) return;
+  interacted = true;
+  const act = b.dataset.act, jl = profile.journey.level;
+  if (act === 'resume') showHome(false);
+  else if (act === 'journey') startNew(M.journeySuits(jl), 0, { journey: jl });
+  else if (act === 'daily') startNew(2, 0, { daily: true });
+  else if (act === 'free') openNew();
+  else if (act === 'collection') openCollection();
+  else if (act === 'ach') openAch();
+});
+$('#btnHome').onclick = () => { if (!busy && !drag) { save(); showHome(true); } };
 document.querySelectorAll('.modal').forEach(m => m.addEventListener('pointerdown', e => { if (e.target === m) closeModals(); }));
 
 /* ---------- pointer ---------- */
@@ -481,7 +619,7 @@ board.addEventListener('contextmenu', e => e.preventDefault());
 document.addEventListener('keydown', e => {
   interacted = true;
   if (e.key === 'Escape') { closeModals(); return; }
-  if (!$('#dlgNew').hidden || !$('#dlgWin').hidden || e.altKey) return;
+  if (!$('#home').hidden || document.querySelector('.modal:not([hidden])') || e.altKey) return;
   if (e.code === 'KeyZ') { e.preventDefault(); undo(); }
   else if (e.ctrlKey || e.metaKey) return;
   else if (e.code === 'KeyH') hint();
@@ -491,7 +629,7 @@ document.addEventListener('keydown', e => {
 
 /* ---------- timer, resize ---------- */
 setInterval(() => {
-  if (!S || !S.started || S.won || document.hidden) return;
+  if (!S || !S.started || S.won || document.hidden || !$('#home').hidden) return;
   S.time++;
   $('#time').textContent = fmt(S.time);
   if (S.time % 10 === 0) save();
@@ -603,12 +741,14 @@ function stopFx() {
 /* ---------- boot ---------- */
 function start(data) {
   const hot = (data && data.game) || (window.claude && window.claude.hot && window.claude.hot.data && window.claude.hot.data.game);
-  if (loadGame(hot) || loadGame(store.get(SAVE_KEY))) return;
+  if (loadGame(hot)) return;
+  if (loadGame(store.get(SAVE_KEY))) { showHome(true); return; }
   // first visit: a one-suit deal the solver has already won, so the first game is fair
   let seed = 0, ok = false;
   for (let k = 0; k < 6 && !ok; k++) { seed = 1 + Math.floor(Math.random() * 999999); ok = !!solve(E.newDeal(1, seed), { playouts: 30, seed }); }
   newGame(1, seed, { solvable: ok });
+  showHome(true);
 }
 try { window.claude?.hot?.snapshot?.(() => ({ game: serialize() })); } catch (e) {}
 if (window.claude?.hot?.ready) window.claude.hot.ready(start); else start(window.claude?.hot?.data ?? {});
-if (location.hash === '#debug') window.__spider = { startNew, get searching() { return searching; }, get S() { return S; }, win, get busy() { return busy; }, legalMoves, doMove, deal, undo, hint };
+if (location.hash === '#debug') window.__spider = { startNew, profile, showHome, get searching() { return searching; }, get S() { return S; }, win, get busy() { return busy; }, legalMoves, doMove, deal, undo, hint };

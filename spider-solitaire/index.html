@@ -3,7 +3,14 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#131a2d">
+<meta name="theme-color" content="#0b0e1d">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Паук">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icons/icon-180.png">
 <title>Пасьянс Паук</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;700&family=Outfit:wght@600&family=Unbounded:wght@600&display=swap">
 <link rel="stylesheet" href="src/style.css">
@@ -23,7 +30,7 @@
 <div class="app">
   <header class="hud">
     <div class="brand">
-      <span class="logo" aria-hidden="true"><svg viewBox="0 0 100 100"><use href="#su0"/></svg></span>
+      <button id="btnHome" class="logo homebtn" title="На главную" aria-label="На главную"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11 12 4l8 7M6.500 9.500V19h11V9.500"/></svg></button>
       <div><strong>Паук</strong><small id="diffTag">1 масть</small></div>
     </div>
     <div class="stats">
@@ -33,7 +40,7 @@
       <div class="stat"><span>Ряды</span><div id="runs" role="img" aria-label="Собрано рядов: 0 из 8"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div></div>
     </div>
     <div class="quick">
-      <button id="btnSkin" class="icon" title="Сменить стол" aria-label="Сменить стол"><svg viewBox="0 0 24 24"><circle cx="9" cy="9.5" r="5"/><circle cx="15" cy="9.5" r="5"/><circle cx="12" cy="15" r="5"/></svg></button>
+      <button id="btnSkin" class="icon" title="Коллекция: столы и рубашки" aria-label="Коллекция"><svg viewBox="0 0 24 24"><circle cx="9" cy="9.5" r="5"/><circle cx="15" cy="9.5" r="5"/><circle cx="12" cy="15" r="5"/></svg></button>
       <button id="btnSound" class="icon" aria-pressed="true" title="Звук" aria-label="Звук"><svg viewBox="0 0 24 24"><path d="M4 9.5v5h3.5L12 18V6L7.5 9.5H4Z"/><path class="wave" d="M15.5 9a4.5 4.5 0 0 1 0 6M18 6.5a8 8 0 0 1 0 11"/><path class="mute" d="M16 9.5l5 5M21 9.5l-5 5"/></svg></button>
     </div>
   </header>
@@ -50,6 +57,8 @@
     <button id="btnNew" class="act accent" title="Новая игра (N)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg><span>Новая</span></button>
   </nav>
 </div>
+
+<section class="home" id="home" hidden><div class="home-in" id="homeBody"></div></section>
 
 <canvas id="fx"></canvas>
 <div id="toast" role="status" aria-live="polite"></div>
@@ -69,16 +78,43 @@
 <div class="modal" id="dlgWin" hidden>
   <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="dlgWinT">
     <h2 id="dlgWinT">Пасьянс сошёлся!</h2>
+    <div class="stars" id="wStars" hidden></div>
     <div class="result">
       <div class="stat"><span>Счёт</span><b id="wScore"></b></div>
       <div class="stat"><span>Ходы</span><b id="wMoves"></b></div>
       <div class="stat"><span>Время</span><b id="wTime"></b></div>
     </div>
+    <div class="xpbox"><div><b id="wXp"></b><span id="wLevel"></span></div><div class="xp"><i id="wBar"></i></div></div>
+    <ul class="rewards" id="wRewards"></ul>
     <p id="wNote"></p>
-    <div class="row"><button id="btnWinClose">Посмотреть стол</button><button id="btnWinNew" class="accent">Новая игра</button></div>
+    <div class="row"><button id="btnWinClose">Домой</button><button id="btnWinNew" class="accent">Ещё партию</button></div>
+  </div>
+</div>
+
+<div class="modal" id="dlgCol" hidden>
+  <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="dlgColT">
+    <h2 id="dlgColT">Коллекция</h2>
+    <p>Новые столы и рубашки открываются с уровнем игрока.</p>
+    <h3>Рубашки</h3>
+    <div class="swatches" id="colBacks"></div>
+    <h3>Столы</h3>
+    <div class="swatches" id="colTables"></div>
+    <div class="row"><button data-close>Готово</button></div>
+  </div>
+</div>
+
+<div class="modal" id="dlgAch" hidden>
+  <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="dlgAchT">
+    <h2 id="dlgAchT">Награды</h2>
+    <ul class="ach" id="achList"></ul>
+    <div class="row"><button data-close>Готово</button></div>
   </div>
 </div>
 <!-- body:end -->
 <script type="module" src="src/app.js"></script>
+<script>
+  // Offline support and "Add to Home Screen". Works only when the page is served over https or from localhost.
+  if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
+</script>
 </body>
 </html>

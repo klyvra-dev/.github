@@ -20,7 +20,7 @@ function wrap(name, code) {
 
 const html = read('index.html');
 const markup = html.slice(html.indexOf('<!-- body:start -->') + 19, html.indexOf('<!-- body:end -->')).trim();
-const js = ['engine', 'solver', 'app'].map(n => wrap(n, read(`src/${n}.js`))).join('\n');
+const js = ['engine', 'solver', 'meta', 'app'].map(n => wrap(n, read(`src/${n}.js`))).join('\n');
 const out = `<title>Пасьянс Паук</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;700&family=Outfit:wght@600&family=Unbounded:wght@600&display=swap">

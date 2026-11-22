@@ -16,9 +16,12 @@
   --body:'Manrope',system-ui,-apple-system,'Segoe UI',sans-serif;
   --rank:'Outfit','Manrope',system-ui,sans-serif;
 }
-:root[data-skin="emerald"]{--table:#12463a; --table-deep:#061812; --panel:#10302a; --glow:#1fa37c; --back:#f0705f; --back-deep:#b93a4c; --accent:#ffd166}
-:root[data-skin="bordeaux"]{--table:#4a1830; --table-deep:#16070f; --panel:#30121f; --glow:#c2447a; --back:#4d8df0; --back-deep:#2a4fb0; --accent:#ffc978}
-html,body{height:100%}
+:root[data-skin="emerald"]{--table:#12463a; --table-deep:#061812; --panel:#10302a; --glow:#1fa37c; --accent:#ffd166}
+:root[data-skin="bordeaux"]{--table:#4a1830; --table-deep:#16070f; --panel:#30121f; --glow:#c2447a; --accent:#ffc978}
+:root[data-skin="ocean"]{--table:#0f3552; --table-deep:#04111d; --panel:#0d2638; --glow:#2a9bd6; --accent:#ffd166}
+:root[data-skin="slate"]{--table:#23262f; --table-deep:#0b0c10; --panel:#1b1d24; --glow:#6b7280; --accent:#ffc247}
+:root[data-skin="sunset"]{--table:#4a2418; --table-deep:#170a07; --panel:#30170f; --glow:#f08a3c; --accent:#ffd166}
+html,body{height:100%; overflow:hidden}
 body{
   background:
     radial-gradient(55% 45% at 12% 0%,color-mix(in srgb,var(--glow) 32%,transparent),transparent 70%),
@@ -36,7 +39,9 @@ body{
 .brand{display:flex; align-items:center; gap:10px; min-width:0}
 .logo{flex:none; width:36px; height:36px; border-radius:11px; display:grid; place-items:center;
   background:linear-gradient(150deg,var(--back),var(--back-deep)); box-shadow:inset 0 0 0 1px rgba(255,255,255,.2)}
-.logo svg{width:18px; height:18px; fill:#fff}
+.logo svg{width:18px; height:18px; fill:#fff; stroke:none}
+.logo.homebtn{padding:0; border:0; cursor:pointer}
+.logo.homebtn svg{width:20px; height:20px; fill:none; stroke:#fff}
 .brand div{display:flex; flex-direction:column; gap:4px; min-width:0}
 .brand strong{font:600 15px/1 var(--display); letter-spacing:.01em}
 .brand small{font:500 11.5px/1.2 var(--body); color:var(--muted); white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
@@ -81,6 +86,8 @@ button[aria-pressed="false"] .wave,button[aria-pressed="true"] .mute{display:non
   .stats{grid-column:1 / -1; grid-row:2; justify-content:space-between}
   .stat{flex:1; padding:0 6px}
   .dock{align-self:stretch}
+  .table{margin-inline:-8px}
+  #web{right:-8px}
   .act{flex:1; min-width:0; padding:9px 2px 8px}
 }
 
@@ -129,7 +136,10 @@ button[aria-pressed="false"] .wave,button[aria-pressed="true"] .mute{display:non
 .medal .mp{position:absolute; width:.14em; height:.14em}
 .medal .mp.a{right:.04em; top:.04em}
 .medal .mp.b{left:.04em; bottom:.04em; transform:rotate(180deg)}
-#board:not(.rich) .medal{top:.5em; bottom:.12em}
+#board:not(.rich) .medal{top:.52em; bottom:.12em}
+/* phone-size cards: a bigger corner index, since that is all a stacked card shows */
+#board:not(.rich) .idx{font-size:.37em; left:.1em; top:.1em}
+#board:not(.rich) .pip{top:66%; width:.44em; height:.44em}
 .back::after{content:""; position:absolute; inset:.09em; border-radius:.06em; border:1px solid rgba(255,255,255,.3);
   background:radial-gradient(circle at 50% 50%,rgba(255,255,255,.55) 0 .04em,transparent .045em),
     repeating-radial-gradient(circle at 50% 50%,transparent 0 .1em,rgba(255,255,255,.13) .1em .112em)}
@@ -196,9 +206,93 @@ button[aria-pressed="false"] .wave,button[aria-pressed="true"] .mute{display:non
   .row button{flex:1}
 }
 @media (hover:none){.keys{display:none}}
+.sheet h3{margin:0; font:700 12px/1 var(--body); letter-spacing:.08em; text-transform:uppercase; color:var(--muted)}
+.xp{height:8px; border-radius:4px; background:var(--glass-hi); overflow:hidden}
+.xp i{display:block; height:100%; border-radius:4px; background:var(--accent); transition:width .9s cubic-bezier(.2,.8,.2,1)}
+.stars{display:flex; justify-content:center; gap:10px; font-size:44px; line-height:1}
+.stars i{font-style:normal; color:var(--glass-hi)}
+.stars i.on{color:var(--accent); animation:star .5s cubic-bezier(.2,.9,.3,1.4) backwards}
+@keyframes star{from{transform:scale(0) rotate(-40deg); opacity:0}}
+.xpbox{display:flex; flex-direction:column; gap:8px}
+.xpbox>div:first-child{display:flex; justify-content:space-between; align-items:baseline}
+.xpbox b{font:700 18px/1 var(--body); color:var(--accent)}
+.xpbox span{color:var(--muted); font-weight:700; font-size:12px}
+.rewards{list-style:none; margin:0; padding:0; display:flex; flex-direction:column; gap:6px}
+.rewards li{background:var(--glass); border-radius:12px; padding:10px 12px; font-weight:700; font-size:13px}
+.swatches{display:grid; grid-template-columns:repeat(auto-fill,minmax(92px,1fr)); gap:8px}
+.swatch{display:flex; flex-direction:column; align-items:flex-start; gap:6px; padding:10px; border-radius:16px; text-align:left}
+.swatch i{width:100%; height:54px; border-radius:10px; box-shadow:inset 0 0 0 1px rgba(255,255,255,.2)}
+.swatch.k-back i{width:40px; align-self:center}
+.swatch span{font-size:13px}
+.swatch em{font-style:normal; font-weight:500; font-size:11px; color:var(--muted)}
+.swatch.sel{border-color:var(--accent); background:color-mix(in srgb,var(--accent) 12%,transparent)}
+.swatch.sel em{color:var(--accent)}
+.ach{list-style:none; margin:0; padding:0; display:flex; flex-direction:column; gap:6px}
+.ach li{display:flex; gap:12px; align-items:center; background:var(--glass); border-radius:14px; padding:10px 12px; opacity:.55}
+.ach li.on{opacity:1}
+.ach i{font-style:normal; font-size:22px; color:var(--muted); width:26px; text-align:center}
+.ach li.on i{color:var(--accent)}
+.ach div{display:flex; flex-direction:column; gap:3px}
+.ach span{font-size:12px; color:var(--muted)}
+
+/* ---- home screen ---- */
+.home{position:fixed; inset:0; z-index:7000; overflow-y:auto; overscroll-behavior:contain; box-sizing:border-box;
+  padding:calc(16px + env(safe-area-inset-top,0px)) max(16px,env(safe-area-inset-right,0px)) calc(24px + env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px));
+  background:
+    radial-gradient(55% 45% at 12% 0%,color-mix(in srgb,var(--glow) 32%,transparent),transparent 70%),
+    radial-gradient(60% 50% at 95% 100%,color-mix(in srgb,var(--glow) 18%,transparent),transparent 70%),
+    linear-gradient(180deg,var(--table),var(--table-deep)) var(--table-deep)}
+.home[hidden]{display:none}
+.home-in{max-width:460px; margin:0 auto; display:flex; flex-direction:column; gap:14px}
+.home-top{display:flex; align-items:center; gap:12px}
+.home-top .logo{width:46px; height:46px; border-radius:14px}
+.home-top .logo svg{width:23px; height:23px}
+.home-name{flex:1; min-width:0; display:flex; flex-direction:column; gap:5px}
+.home-name strong{font:600 20px/1 var(--display)}
+.home-name span{font-size:12.5px; color:var(--muted); font-variant-numeric:tabular-nums}
+.lvl{width:44px; height:44px; border-radius:50%; display:grid; place-items:center; font:700 17px/1 var(--body);
+  border:2px solid var(--accent); color:var(--accent)}
+.panel{background:var(--glass); border:1px solid var(--line); border-radius:22px; padding:18px; display:flex; flex-direction:column; gap:14px}
+.panel-head{display:flex; justify-content:space-between; align-items:baseline; gap:12px}
+.panel h2{margin:0; font:600 16px/1.2 var(--display)}
+.panel-head span{font-size:12px; font-weight:700; color:var(--accent); font-variant-numeric:tabular-nums}
+.panel p{margin:0; color:var(--muted); line-height:1.45; font-size:13px}
+.hero{background:linear-gradient(150deg,color-mix(in srgb,var(--back) 34%,transparent),color-mix(in srgb,var(--back-deep) 14%,transparent)),var(--glass)}
+button.big{padding:15px 16px; font-size:15px; border-radius:16px}
+.resume{flex-direction:row; align-items:center; justify-content:space-between; text-align:left; border-color:var(--accent); border-radius:22px}
+.resume div{display:flex; flex-direction:column; gap:5px; min-width:0}
+.resume strong{font-size:15px}
+.resume span{font-weight:500; font-size:12.5px; color:var(--muted)}
+.resume svg{width:22px; height:22px; flex:none; color:var(--accent)}
+.path{display:flex; justify-content:space-between; position:relative}
+.path::before{content:""; position:absolute; left:8%; right:8%; top:19px; height:2px; background:var(--line)}
+.node{position:relative; flex:1; display:flex; flex-direction:column; align-items:center; gap:6px; min-width:0}
+.node b{width:38px; height:38px; border-radius:50%; display:grid; place-items:center; font:700 14px/1 var(--body);
+  background:var(--panel); border:2px solid var(--line); color:var(--muted)}
+.node.done b{background:var(--accent); border-color:var(--accent); color:var(--accent-ink)}
+.node.cur b{border-color:var(--accent); color:var(--ink); transform:scale(1.18); box-shadow:0 0 0 5px color-mix(in srgb,var(--accent) 22%,transparent)}
+.node span{font-size:11px; font-weight:700; color:var(--accent); height:13px; letter-spacing:.02em}
+.week{display:flex; justify-content:space-between; gap:4px}
+.day{flex:1; display:flex; flex-direction:column; align-items:center; gap:6px}
+.day span{font-size:11px; font-weight:700; color:var(--muted)}
+.day i{font-style:normal; width:32px; height:32px; max-width:100%; border-radius:50%; display:grid; place-items:center; font-weight:700; font-size:12.5px;
+  background:var(--glass); color:var(--muted); font-variant-numeric:tabular-nums}
+.day.today i{box-shadow:inset 0 0 0 2px var(--accent); color:var(--ink)}
+.day.done i{background:var(--accent); color:var(--accent-ink)}
+.goals{list-style:none; margin:0; padding:0; display:flex; flex-direction:column; gap:14px}
+.goals li{display:flex; flex-direction:column; gap:8px}
+.goals li>div:first-child{display:flex; justify-content:space-between; gap:12px; font-weight:700; font-size:13.5px}
+.goals b{color:var(--muted); font-variant-numeric:tabular-nums; white-space:nowrap}
+.goals li.done b{color:var(--accent)}
+.goals li.done span{color:var(--muted)}
+.tiles{display:grid; grid-template-columns:repeat(3,1fr); gap:8px}
+.tiles button{display:flex; flex-direction:column; align-items:flex-start; gap:6px; text-align:left; padding:14px 12px; border-radius:18px; min-width:0}
+.tiles strong{font-size:13px; line-height:1.25}
+.tiles span{font-weight:500; font-size:11.5px; color:var(--muted); line-height:1.3}
 @media (prefers-reduced-motion:reduce){
   .card,.flip{transition-duration:.01s!important}
-  .sheet,.card.shake .flip,.stat b.bump,#spider,.card.land .flip{animation:none}
+  .sheet,.card.shake .flip,.stat b.bump,#spider,.card.land .flip,.stars i.on{animation:none}
+  .xp i{transition:none}
 }
 </style>
 
@@ -214,7 +308,7 @@ button[aria-pressed="false"] .wave,button[aria-pressed="true"] .mute{display:non
 <div class="app">
   <header class="hud">
     <div class="brand">
-      <span class="logo" aria-hidden="true"><svg viewBox="0 0 100 100"><use href="#su0"/></svg></span>
+      <button id="btnHome" class="logo homebtn" title="На главную" aria-label="На главную"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11 12 4l8 7M6.500 9.500V19h11V9.500"/></svg></button>
       <div><strong>Паук</strong><small id="diffTag">1 масть</small></div>
     </div>
     <div class="stats">
@@ -224,7 +318,7 @@ button[aria-pressed="false"] .wave,button[aria-pressed="true"] .mute{display:non
       <div class="stat"><span>Ряды</span><div id="runs" role="img" aria-label="Собрано рядов: 0 из 8"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div></div>
     </div>
     <div class="quick">
-      <button id="btnSkin" class="icon" title="Сменить стол" aria-label="Сменить стол"><svg viewBox="0 0 24 24"><circle cx="9" cy="9.5" r="5"/><circle cx="15" cy="9.5" r="5"/><circle cx="12" cy="15" r="5"/></svg></button>
+      <button id="btnSkin" class="icon" title="Коллекция: столы и рубашки" aria-label="Коллекция"><svg viewBox="0 0 24 24"><circle cx="9" cy="9.5" r="5"/><circle cx="15" cy="9.5" r="5"/><circle cx="12" cy="15" r="5"/></svg></button>
       <button id="btnSound" class="icon" aria-pressed="true" title="Звук" aria-label="Звук"><svg viewBox="0 0 24 24"><path d="M4 9.5v5h3.5L12 18V6L7.5 9.5H4Z"/><path class="wave" d="M15.5 9a4.5 4.5 0 0 1 0 6M18 6.5a8 8 0 0 1 0 11"/><path class="mute" d="M16 9.5l5 5M21 9.5l-5 5"/></svg></button>
     </div>
   </header>
@@ -241,6 +335,8 @@ button[aria-pressed="false"] .wave,button[aria-pressed="true"] .mute{display:non
     <button id="btnNew" class="act accent" title="Новая игра (N)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg><span>Новая</span></button>
   </nav>
 </div>
+
+<section class="home" id="home" hidden><div class="home-in" id="homeBody"></div></section>
 
 <canvas id="fx"></canvas>
 <div id="toast" role="status" aria-live="polite"></div>
@@ -260,13 +356,36 @@ button[aria-pressed="false"] .wave,button[aria-pressed="true"] .mute{display:non
 <div class="modal" id="dlgWin" hidden>
   <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="dlgWinT">
     <h2 id="dlgWinT">Пасьянс сошёлся!</h2>
+    <div class="stars" id="wStars" hidden></div>
     <div class="result">
       <div class="stat"><span>Счёт</span><b id="wScore"></b></div>
       <div class="stat"><span>Ходы</span><b id="wMoves"></b></div>
       <div class="stat"><span>Время</span><b id="wTime"></b></div>
     </div>
+    <div class="xpbox"><div><b id="wXp"></b><span id="wLevel"></span></div><div class="xp"><i id="wBar"></i></div></div>
+    <ul class="rewards" id="wRewards"></ul>
     <p id="wNote"></p>
-    <div class="row"><button id="btnWinClose">Посмотреть стол</button><button id="btnWinNew" class="accent">Новая игра</button></div>
+    <div class="row"><button id="btnWinClose">Домой</button><button id="btnWinNew" class="accent">Ещё партию</button></div>
+  </div>
+</div>
+
+<div class="modal" id="dlgCol" hidden>
+  <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="dlgColT">
+    <h2 id="dlgColT">Коллекция</h2>
+    <p>Новые столы и рубашки открываются с уровнем игрока.</p>
+    <h3>Рубашки</h3>
+    <div class="swatches" id="colBacks"></div>
+    <h3>Столы</h3>
+    <div class="swatches" id="colTables"></div>
+    <div class="row"><button data-close>Готово</button></div>
+  </div>
+</div>
+
+<div class="modal" id="dlgAch" hidden>
+  <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="dlgAchT">
+    <h2 id="dlgAchT">Награды</h2>
+    <ul class="ach" id="achList"></ul>
+    <div class="row"><button data-close>Готово</button></div>
   </div>
 </div>
 
@@ -480,17 +599,155 @@ function solve(deal, { playouts = 40, maxSteps = 900, seed = 1 } = {}) {
 return { solve };
 })();
 
+const __meta = (() => {
+// Progression around the card game: experience and levels, the journey, daily goals, achievements and
+// unlockable looks. Pure data and functions, no DOM, so it is covered by tests.
+const { rng } = __engine;
+
+const XP = { run: 10, win: { 1: 60, 2: 120, 4: 250 }, daily: 80, goal: 50, star: 15 };
+
+/** Level from total experience. Each level costs 50 more than the one before, starting at 150. */
+function levelOf(xp) {
+  let level = 1, need = 150, into = xp;
+  while (into >= need) { into -= need; level++; need = 150 + 50 * (level - 1); }
+  return { level, into, need };
+}
+
+// The journey: an endless row of deals the solver has won. One suit to warm up, two suits after that.
+const journeySuits = n => (n <= 6 ? 1 : 2);
+const journeySeedBase = n => 700000 + n * 16;
+/** One star for the win, a second for at most three hints, a third for no hints and at most ten undos. */
+const starsFor = ({ hints = 0, undos = 0 }) => 1 + (hints <= 3 ? 1 : 0) + (hints === 0 && undos <= 10 ? 1 : 0);
+
+const GOALS = [
+  { id: 'runs', need: 4, text: 'Соберите 4 ряда' },
+  { id: 'win', need: 1, text: 'Выиграйте партию' },
+  { id: 'win2', need: 1, text: 'Выиграйте на двух мастях или сложнее' },
+  { id: 'daily', need: 1, text: 'Соберите расклад дня' },
+  { id: 'reveal', need: 30, text: 'Откройте 30 закрытых карт' },
+  { id: 'nohint', need: 1, text: 'Победите без подсказок' },
+  { id: 'journey', need: 1, text: 'Пройдите уровень пути' },
+  { id: 'moves', need: 150, text: 'Сделайте 150 ходов' }
+];
+/** Three goals for a day, the same for everyone on that date. */
+function goalsFor(day) {
+  const rand = rng(+day.replace(/-/g, '')), pool = GOALS.slice(), list = [];
+  while (list.length < 3) list.push({ ...pool.splice(Math.floor(rand() * pool.length), 1)[0], got: 0 });
+  return list;
+}
+
+const BACKS = [
+  { id: 'indigo', name: 'Индиго', level: 1, a: '#6673f2', b: '#3a3fb6' },
+  { id: 'coral', name: 'Коралл', level: 2, a: '#f0705f', b: '#b93a4c' },
+  { id: 'mint', name: 'Мята', level: 3, a: '#2fbf9b', b: '#12735f' },
+  { id: 'sky', name: 'Небо', level: 4, a: '#4d8df0', b: '#2a4fb0' },
+  { id: 'gold', name: 'Золото', level: 6, a: '#f2c14e', b: '#b97a1a' },
+  { id: 'graphite', name: 'Графит', level: 8, a: '#565d78', b: '#1e2233' },
+  { id: 'aurora', name: 'Сияние', level: 10, a: '#b06cf0', b: '#2fbf9b' }
+];
+const TABLES = [
+  { id: 'night', name: 'Полночь', level: 1, a: '#1c2140', b: '#4f5bd5' },
+  { id: 'emerald', name: 'Изумруд', level: 2, a: '#12463a', b: '#1fa37c' },
+  { id: 'bordeaux', name: 'Бордо', level: 3, a: '#4a1830', b: '#c2447a' },
+  { id: 'ocean', name: 'Океан', level: 5, a: '#0f3552', b: '#2a9bd6' },
+  { id: 'slate', name: 'Графит', level: 7, a: '#23262f', b: '#6b7280' },
+  { id: 'sunset', name: 'Закат', level: 9, a: '#4a2418', b: '#f08a3c' }
+];
+
+const totalStars = p => Object.values(p.journey.stars).reduce((a, b) => a + b, 0);
+const ACHIEVEMENTS = [
+  { id: 'first', name: 'Первая победа', text: 'Выиграйте любую партию', test: p => p.c.wins >= 1 },
+  { id: 'two', name: 'Две масти', text: 'Выиграйте на двух мастях', test: p => p.c.w2 >= 1 },
+  { id: 'four', name: 'Четыре масти', text: 'Выиграйте на четырёх мастях', test: p => p.c.w4 >= 1 },
+  { id: 'clean', name: 'Чистая работа', text: 'Победите без единой отмены', test: p => p.c.noUndo >= 1 },
+  { id: 'fast', name: 'Пять минут', text: 'Победите быстрее чем за 5 минут', test: p => p.c.fast >= 1 },
+  { id: 'ten', name: 'Десятка', text: 'Одержите 10 побед', test: p => p.c.wins >= 10 },
+  { id: 'fifty', name: 'Мастер паутины', text: 'Одержите 50 побед', test: p => p.c.wins >= 50 },
+  { id: 'path10', name: 'В пути', text: 'Пройдите 10 уровней пути', test: p => p.journey.level > 10 },
+  { id: 'path30', name: 'Дальняя дорога', text: 'Пройдите 30 уровней пути', test: p => p.journey.level > 30 },
+  { id: 'stars30', name: 'Звездочёт', text: 'Соберите 30 звёзд в пути', test: p => totalStars(p) >= 30 },
+  { id: 'week', name: 'Неделя подряд', text: 'Собирайте расклад дня 7 дней подряд', test: p => p.c.dailyBest >= 7 },
+  { id: 'lvl5', name: 'Пятый уровень', text: 'Достигните 5 уровня', test: p => levelOf(p.xp).level >= 5 }
+];
+
+/** Fills in anything a saved profile lacks, so old saves keep working. */
+function normalize(saved) {
+  const p = saved && typeof saved === 'object' ? saved : {};
+  p.xp = p.xp | 0;
+  p.journey = Object.assign({ level: 1, stars: {} }, p.journey);
+  p.goals = p.goals && Array.isArray(p.goals.list) ? p.goals : { day: '', list: [] };
+  p.ach = p.ach || {};
+  p.c = Object.assign({ wins: 0, w1: 0, w2: 0, w4: 0, noUndo: 0, fast: 0, runs: 0, dailyBest: 0 }, p.c);
+  p.back = p.back || 'indigo';
+  p.table = p.table || 'night';
+  return p;
+}
+function ensureGoals(p, day) {
+  if (p.goals.day !== day) p.goals = { day, list: goalsFor(day) };
+  return p.goals.list;
+}
+
+/**
+ * Feeds one game event into the profile and reports what it earned.
+ * Events: { type: 'move' | 'reveal' | 'run' } and
+ * { type: 'win', suits, time, hints, undos, daily, dailyStreak, journey }. Every event carries `day`.
+ */
+function applyEvent(p, ev) {
+  ensureGoals(p, ev.day);
+  const before = levelOf(p.xp).level;
+  const out = { xp: 0, goals: [], achievements: [], unlocked: [], levelUp: 0, stars: 0, newStars: 0 };
+  const bump = (id, n = 1) => {
+    for (const g of p.goals.list) {
+      if (g.id !== id || g.got >= g.need) continue;
+      g.got = Math.min(g.need, g.got + n);
+      if (g.got === g.need) { out.goals.push(g.text); out.xp += XP.goal; }
+    }
+  };
+  if (ev.type === 'move') bump('moves');
+  else if (ev.type === 'reveal') bump('reveal', ev.n || 1);
+  else if (ev.type === 'run') { p.c.runs++; out.xp += XP.run; bump('runs'); }
+  else if (ev.type === 'win') {
+    p.c.wins++; p.c['w' + ev.suits]++;
+    out.xp += XP.win[ev.suits];
+    if (!ev.undos) p.c.noUndo++;
+    if (ev.time < 300) p.c.fast++;
+    bump('win');
+    if (ev.suits >= 2) bump('win2');
+    if (!ev.hints) bump('nohint');
+    if (ev.daily) { out.xp += XP.daily; bump('daily'); p.c.dailyBest = Math.max(p.c.dailyBest, ev.dailyStreak || 1); }
+    if (ev.journey) {
+      const s = starsFor(ev), prev = p.journey.stars[ev.journey] || 0;
+      out.stars = s;
+      if (s > prev) { out.newStars = s - prev; out.xp += out.newStars * XP.star; p.journey.stars[ev.journey] = s; }
+      if (ev.journey === p.journey.level) p.journey.level++;
+      bump('journey');
+    }
+  }
+  p.xp += out.xp;
+  const after = levelOf(p.xp).level;
+  if (after > before) {
+    out.levelUp = after;
+    const fresh = u => u.level > before && u.level <= after;
+    out.unlocked = [...BACKS.filter(fresh).map(u => `рубашка «${u.name}»`), ...TABLES.filter(fresh).map(u => `стол «${u.name}»`)];
+  }
+  for (const a of ACHIEVEMENTS) if (!p.ach[a.id] && a.test(p)) { p.ach[a.id] = true; out.achievements.push(a.name); }
+  return out;
+}
+
+return { XP, levelOf, journeySuits, journeySeedBase, starsFor, GOALS, goalsFor, BACKS, TABLES, ACHIEVEMENTS, normalize, ensureGoals, applyEvent };
+})();
+
 const __app = (() => {
 const E = __engine;
 const { solve } = __solver;
+const M = __meta;
 
 const $ = s => document.querySelector(s);
 const board = $('#board');
 const RANKS = ['', 'A', '2', '3', '4', '5', '6', '7', '8', '9', '10', 'J', 'Q', 'K'];
 const SUITSETS = E.SUIT_SETS;
 const DIFF = { 1: '1 масть', 2: '2 масти', 4: '4 масти' };
-const SAVE_KEY = 'spider.game.v1', STATS_KEY = 'spider.stats.v1', SOUND_KEY = 'spider.sound', SKIN_KEY = 'spider.skin';
-const SKINS = [['night', 'Полночь'], ['emerald', 'Изумруд'], ['bordeaux', 'Бордо']];
+const SAVE_KEY = 'spider.game.v1', STATS_KEY = 'spider.stats.v1', SOUND_KEY = 'spider.sound', SKIN_KEY = 'spider.skin', PROFILE_KEY = 'spider.profile.v1';
 
 let S = null;            // game state
 let history = [];        // snapshots for undo
@@ -507,14 +764,29 @@ let stats = store.get(STATS_KEY) || {};
 for (const n of [1, 2, 4]) stats[n] = Object.assign({ p: 0, w: 0, best: 0, time: 0, cur: 0, max: 0, minMoves: 0 }, stats[n]);
 stats.daily = stats.daily || {};
 let solvOn = store.get('spider.solv') !== false;
+const keyOf = x => x.getFullYear() + '-' + String(x.getMonth() + 1).padStart(2, '0') + '-' + String(x.getDate()).padStart(2, '0');
+const dayKey = () => keyOf(new Date());
 function dailyStreak() {
   let n = 0;
   const d = new Date();
-  const key = x => x.getFullYear() + '-' + String(x.getMonth() + 1).padStart(2, '0') + '-' + String(x.getDate()).padStart(2, '0');
-  if (!stats.daily[key(d)]) d.setDate(d.getDate() - 1);
-  while (stats.daily[key(d)]) { n++; d.setDate(d.getDate() - 1); }
+  if (!stats.daily[keyOf(d)]) d.setDate(d.getDate() - 1);
+  while (stats.daily[keyOf(d)]) { n++; d.setDate(d.getDate() - 1); }
   return n;
 }
+const profile = M.normalize(store.get(PROFILE_KEY));
+if (!store.get(PROFILE_KEY) && store.get(SKIN_KEY)) profile.table = store.get(SKIN_KEY);
+const saveProfile = () => store.set(PROFILE_KEY, profile);
+/* Reports a game event to the progression layer and announces what it earned mid-game. */
+function emit(ev) {
+  const r = M.applyEvent(profile, { ...ev, day: dayKey() });
+  saveProfile();
+  if (ev.type !== 'win') {
+    if (r.levelUp) toast(`Новый уровень: ${r.levelUp}!`);
+    else if (r.goals.length) toast(`Цель выполнена: ${r.goals[0]} · +${M.XP.goal} XP`);
+  }
+  return r;
+}
+const buzz = p => { try { if (soundOn && navigator.vibrate) navigator.vibrate(p); } catch (e) {} };
 let soundOn = store.get(SOUND_KEY) !== false;
 
 const rankOf = E.rankOf;
@@ -575,7 +847,7 @@ const canDrop = (c, i, t) => E.canDrop(S, c, i, t);
 const legalMoves = () => E.legalMoves(S);
 const findComplete = () => E.findComplete(S);
 function serialize() {
-  return { v: 1, suits: S.suits, seed: S.seed, solvable: S.solvable, daily: S.daily, snap: snap(), hist: history.slice(-250),
+  return { v: 1, suits: S.suits, seed: S.seed, solvable: S.solvable, daily: S.daily, journey: S.journey, hints: S.hints, undos: S.undos, snap: snap(), hist: history.slice(-250),
     initial: S.initial, moves: S.moves, time: S.time, started: S.started, won: S.won };
 }
 function save() { store.set(SAVE_KEY, serialize()); }
@@ -669,7 +941,8 @@ function hud() {
   $('#btnDeal').disabled = !S.stock.length || S.won;
   document.querySelectorAll('#runs i').forEach((dot, n) => dot.classList.toggle('on', n < S.found.length));
   $('#runs').setAttribute('aria-label', `Собрано рядов: ${S.found.length} из 8`);
-  $('#diffTag').textContent = DIFF[S.suits] + (S.daily ? ' · расклад дня' : (S.seed ? ' · № ' + S.seed : '') + (S.solvable ? ' · решаемый' : ''));
+  $('#diffTag').textContent = S.journey ? `Путь · уровень ${S.journey} · ${DIFF[S.suits]}`
+    : DIFF[S.suits] + (S.daily ? ' · расклад дня' : (S.seed ? ' · № ' + S.seed : '') + (S.solvable ? ' · решаемый' : ''));
   $('#btnUndo').disabled = !history.length || S.won;
   $('#btnHint').disabled = S.won;
 }
@@ -706,6 +979,7 @@ function settle() {
   setTimeout(() => {
     if (findComplete() !== c) { board.querySelectorAll('.gold').forEach(e => e.classList.remove('gold')); settle(); return; }
     const ids = E.collect(S, c);
+    emit({ type: 'run' }); buzz([12, 40, 12]);
     const order = new Map(ids.map((id, n) => [id, (12 - n) * 45]));
     layout(id => order.get(id));
     sfx.complete(); hud();
@@ -726,8 +1000,11 @@ function popScore(f) {
 function doMove(c, i, t) {
   if (busy || !canDrop(c, i, t)) return;
   history.push(snap());
+  const hidden = i > 0 && !S.cols[c][i - 1].up;
   const run = E.applyMove(S, c, i, t);
-  step(); layout(); sfx.move(); hud();
+  step(); layout(); sfx.move(); buzz(8); hud();
+  emit({ type: 'move' });
+  if (hidden) emit({ type: 'reveal' });
   run.forEach(k => { const el = els[k.id]; el.classList.remove('land'); void el.offsetWidth; el.classList.add('land'); });
   settle();
 }
@@ -740,7 +1017,7 @@ function deal() {
   }
   history.push(snap());
   const dealt = E.dealRow(S), n = dealt.length, d = new Map(dealt.map((id, c) => [id, c * 60]));
-  step(); busy = true;
+  step(); busy = true; emit({ type: 'move' });
   layout(id => d.get(id));
   sfx.deal(n); hud();
   setTimeout(settle, n * 60 + 300);
@@ -749,7 +1026,7 @@ function undo() {
   if (busy || S.won || !history.length) return;
   clearHint();
   restore(history.pop());
-  S.moves++; hintList = null;
+  S.moves++; S.undos++; hintList = null;
   layout(); sfx.undo(); hud(); save();
 }
 function autoMove(c, i) {
@@ -768,7 +1045,7 @@ function hint() {
   if (busy || S.won) return;
   clearHint();
   if (!hintList) { hintList = legalMoves().filter(m => m.s > 0).sort((a, b) => b.s - a.s); hintIdx = 0; }
-  sfx.hint();
+  sfx.hint(); S.hints++;
   const sp = $('#spider'); sp.classList.remove('bob'); void sp.getBoundingClientRect(); sp.classList.add('bob');
   setTimeout(() => sp.classList.remove('bob'), 720);
   if (hintList.length) { showHint(hintList[hintIdx++ % hintList.length]); return; }
@@ -786,41 +1063,43 @@ function restart() {
   if (busy || !S.initial) return;
   clearHint(); closeModals(); stopFx();
   restore(S.initial);
-  history = []; S.moves = 0; S.time = 0; S.won = false; hintList = null;
+  history = []; S.moves = 0; S.time = 0; S.won = false; S.hints = 0; S.undos = 0; hintList = null;
   layout(); hud(); save();
   toast('Расклад начат заново.');
 }
-const dayKey = () => { const d = new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); };
 const pause = ms => new Promise(r => setTimeout(r, ms));
 let searching = false;
-/* Picks the deal. In "solvable" mode it keeps drawing deal numbers until the solver wins one. */
-async function startNew(suits, seed, daily) {
+/* Picks the deal. Daily and journey deals are fixed numbers everyone shares; in "solvable" mode a free game
+   keeps drawing numbers until the solver wins one. */
+async function startNew(suits, seed, mode = {}) {
   if (searching) return;
-  closeModals();
+  closeModals(); showHome(false);
+  const fixed = mode.daily ? +dayKey().replace(/-/g, '') * 16 : mode.journey ? M.journeySeedBase(mode.journey) : 0;
   let solvable = false;
-  if (suits < 4 && (daily || (!seed && solvOn))) {
+  if (suits < 4 && (fixed || (!seed && solvOn))) {
     searching = true;
     toast('Подбираю решаемый расклад…');
     await pause(40);
-    const base = +dayKey().replace(/-/g, '') * 16, t0 = performance.now();
+    const t0 = performance.now();
     for (let k = 0; k < 12; k++) {
-      const cand = daily ? base + k : 1 + Math.floor(Math.random() * 999999);
+      const cand = fixed ? fixed + k : 1 + Math.floor(Math.random() * 999999);
       if (solve(E.newDeal(suits, cand), { playouts: suits === 1 ? 30 : 120, seed: cand })) { seed = cand; solvable = true; break; }
-      if (!daily && performance.now() - t0 > 2500) break;
+      if (!fixed && performance.now() - t0 > 2500) break;
       await pause(0);
     }
     searching = false;
-    if (!solvable) seed = daily ? base : 0;
+    if (!solvable) seed = fixed || 0;
   }
-  newGame(suits, seed, { solvable, daily: daily ? dayKey() : '' });
-  if (daily) toast('Расклад дня: один и тот же у всех игроков.');
+  newGame(suits, seed, { solvable, daily: mode.daily ? dayKey() : '', journey: mode.journey || 0 });
+  if (mode.journey) toast(`Путь · уровень ${mode.journey}`);
+  else if (mode.daily) toast('Расклад дня: один и тот же у всех игроков.');
   else if (solvable) toast('Этот расклад точно сходится.');
 }
 function newGame(suits, seed, extra) {
   closeModals(); clearHint(); stopFx();
   if (S && S.started && !S.won) { stats[S.suits].cur = 0; store.set(STATS_KEY, stats); }
   seed = seed > 0 ? seed : 1 + Math.floor(Math.random() * 999999);
-  S = Object.assign(E.newDeal(suits, seed), { time: 0, started: false, won: false, solvable: false, daily: '' }, extra);
+  S = Object.assign(E.newDeal(suits, seed), { time: 0, started: false, won: false, solvable: false, daily: '', journey: 0, hints: 0, undos: 0 }, extra);
   S.initial = snap();
   history = []; hintList = null; lastScore = null;
   buildBoard(); geometry();
@@ -840,7 +1119,7 @@ function newGame(suits, seed, extra) {
 function loadGame(d) {
   if (!d || d.v !== 1 || !d.snap || !SUITSETS[d.suits]) return false;
   try {
-    S = { suits: d.suits, seed: d.seed || 0, solvable: !!d.solvable, daily: d.daily || '', moves: d.moves | 0, time: d.time | 0, started: !!d.started, won: !!d.won, initial: d.initial };
+    S = { suits: d.suits, seed: d.seed || 0, solvable: !!d.solvable, daily: d.daily || '', journey: d.journey | 0, hints: d.hints | 0, undos: d.undos | 0, moves: d.moves | 0, time: d.time | 0, started: !!d.started, won: !!d.won, initial: d.initial };
     restore(d.snap);
     if (S.cols.length !== 10) return false;
     history = Array.isArray(d.hist) ? d.hist : [];
@@ -858,14 +1137,39 @@ function win() {
   if (S.daily) stats.daily[S.daily] = true;
   st.time = st.time ? Math.min(st.time, S.time) : S.time;
   store.set(STATS_KEY, stats); save(); hud();
+  const lvBefore = M.levelOf(profile.xp);
+  const r = emit({ type: 'win', suits: S.suits, time: S.time, hints: S.hints, undos: S.undos, daily: !!S.daily, dailyStreak: dailyStreak(), journey: S.journey });
+  const lv = M.levelOf(profile.xp);
+  $('#dlgWinT').textContent = S.journey ? `Уровень ${S.journey} пройден!` : S.daily ? 'Расклад дня собран!' : 'Пасьянс сошёлся!';
+  $('#wStars').hidden = !S.journey;
+  $('#wStars').innerHTML = [1, 2, 3].map(n => `<i class="${n <= r.stars ? 'on' : ''}" style="animation-delay:${n * .18}s">★</i>`).join('');
   $('#wScore').textContent = sc; $('#wMoves').textContent = S.moves; $('#wTime').textContent = fmt(S.time);
-  $('#wNote').textContent = (record ? 'Новый рекорд на этой сложности. ' : `Ваш рекорд — ${st.best}. `) + `Побед: ${st.w} из ${st.p}, серия: ${st.cur}.` + (S.daily ? ` Расклады дня подряд: ${dailyStreak()}.` : '');
-  sfx.win(); confetti(); startFountain();
-  setTimeout(() => { if (S.won) { $('#dlgWin').hidden = false; $('#btnWinNew').focus(); } }, calm() ? 700 : 2600);
+  $('#wXp').textContent = `+${r.xp} XP`;
+  $('#wLevel').textContent = `Уровень ${lv.level}`;
+  const bar = $('#wBar');
+  bar.style.transition = 'none';
+  bar.style.width = (r.levelUp ? 0 : lvBefore.into / lvBefore.need * 100) + '%';
+  const rewards = [
+    ...(r.levelUp ? [`Новый уровень: ${r.levelUp}`] : []),
+    ...r.unlocked.map(u => `Открыто: ${u}`),
+    ...r.goals.map(g => `Цель дня: ${g}`),
+    ...r.achievements.map(a => `Награда: ${a}`),
+    ...(record ? ['Новый рекорд на этой сложности'] : [])
+  ];
+  $('#wRewards').innerHTML = rewards.map(t => `<li>${t}</li>`).join('');
+  $('#wRewards').hidden = !rewards.length;
+  $('#wNote').textContent = `Побед: ${st.w} из ${st.p}, серия: ${st.cur}.` + (S.daily ? ` Расклады дня подряд: ${dailyStreak()}.` : '');
+  $('#btnWinNew').textContent = S.journey ? `Уровень ${profile.journey.level}` : 'Ещё партию';
+  sfx.win(); buzz([20, 60, 20, 60, 40]); confetti(); startFountain();
+  setTimeout(() => {
+    if (!S.won) return;
+    $('#dlgWin').hidden = false; $('#btnWinNew').focus();
+    setTimeout(() => { bar.style.transition = ''; bar.style.width = lv.into / lv.need * 100 + '%'; }, 80);
+  }, calm() ? 700 : 2600);
 }
 
 /* ---------- dialogs ---------- */
-function closeModals() { $('#dlgNew').hidden = true; $('#dlgWin').hidden = true; }
+function closeModals() { document.querySelectorAll('.modal').forEach(m => { m.hidden = true; }); }
 function openNew() {
   $('#dlgWin').hidden = true;
   const names = { 1: 'Одна масть', 2: 'Две масти', 4: 'Четыре масти' }, lvl = { 1: 'Лёгкая', 2: 'Средняя', 4: 'Сложная' };
@@ -881,13 +1185,16 @@ function openNew() {
   $('#opt' + (S ? S.suits : 1)).focus();
 }
 $('#opts').addEventListener('click', e => { const b = e.target.closest('.opt'); if (!b) return;
-  if (b.id === 'optDaily') startNew(2, 0, true);
-  else startNew(+b.dataset.suits, parseInt($('#seedIn').value, 10) % 1000000 || 0, false);
+  if (b.id === 'optDaily') startNew(2, 0, { daily: true });
+  else startNew(+b.dataset.suits, parseInt($('#seedIn').value, 10) % 1000000 || 0);
 });
 $('#chkSolv').onchange = e => { solvOn = e.target.checked; store.set('spider.solv', solvOn); };
 $('#btnCloseNew').onclick = closeModals;
-$('#btnWinClose').onclick = closeModals;
-$('#btnWinNew').onclick = openNew;
+$('#btnWinClose').onclick = () => { closeModals(); showHome(true); };
+$('#btnWinNew').onclick = () => {
+  if (S.journey) startNew(M.journeySuits(profile.journey.level), 0, { journey: profile.journey.level });
+  else startNew(S.suits, 0);
+};
 $('#btnNew').onclick = openNew;
 $('#btnUndo').onclick = undo;
 $('#btnHint').onclick = hint;
@@ -896,14 +1203,102 @@ $('#btnRestart').onclick = restart;
 const bs = $('#btnSound');
 bs.setAttribute('aria-pressed', soundOn);
 bs.onclick = () => { soundOn = !soundOn; bs.setAttribute('aria-pressed', soundOn); store.set(SOUND_KEY, soundOn); interacted = true; sfx.move(); };
-let skin = store.get(SKIN_KEY) || 'night';
-document.documentElement.dataset.skin = skin;
-$('#btnSkin').onclick = () => {
-  const n = (SKINS.findIndex(k => k[0] === skin) + 1) % SKINS.length;
-  skin = SKINS[n][0];
-  document.documentElement.dataset.skin = skin; store.set(SKIN_KEY, skin);
-  toast('Стол: ' + SKINS[n][1]);
-};
+
+/* ---------- look: table and card back ---------- */
+function applyLook() {
+  const back = M.BACKS.find(b => b.id === profile.back) || M.BACKS[0];
+  document.documentElement.dataset.skin = profile.table;
+  document.documentElement.style.setProperty('--back', back.a);
+  document.documentElement.style.setProperty('--back-deep', back.b);
+}
+applyLook();
+function openCollection() {
+  const lv = M.levelOf(profile.xp).level;
+  const item = (kind, u, cur) => `<button class="swatch k-${kind}${u.id === cur ? ' sel' : ''}" data-kind="${kind}" data-id="${u.id}" ${u.level > lv ? 'disabled' : ''}>` +
+    `<i style="background:linear-gradient(150deg,${kind === 'table' ? u.b : u.a},${kind === 'table' ? u.a : u.b})"></i><span>${u.name}</span><em>${u.level > lv ? 'Уровень ' + u.level : u.id === cur ? 'Выбрано' : 'Открыто'}</em></button>`;
+  $('#colBacks').innerHTML = M.BACKS.map(u => item('back', u, profile.back)).join('');
+  $('#colTables').innerHTML = M.TABLES.map(u => item('table', u, profile.table)).join('');
+  $('#dlgCol').hidden = false;
+}
+$('#dlgCol').addEventListener('click', e => {
+  const b = e.target.closest('.swatch');
+  if (!b) return;
+  profile[b.dataset.kind] = b.dataset.id;
+  saveProfile(); applyLook(); openCollection();
+});
+function openAch() {
+  $('#achList').innerHTML = M.ACHIEVEMENTS.map(a => `<li class="${profile.ach[a.id] ? 'on' : ''}"><i>${profile.ach[a.id] ? '★' : '☆'}</i><div><strong>${a.name}</strong><span>${a.text}</span></div></li>`).join('');
+  $('#dlgAch').hidden = false;
+}
+$('#btnSkin').onclick = openCollection;
+document.querySelectorAll('[data-close]').forEach(b => { b.onclick = closeModals; });
+
+/* ---------- home screen ---------- */
+const modeName = () => (S.journey ? `Путь · уровень ${S.journey}` : S.daily ? 'Расклад дня' : 'Свободная игра');
+function showHome(on) {
+  const h = $('#home');
+  if (on) renderHome();
+  h.hidden = !on;
+  if (on) h.scrollTop = 0;
+}
+function renderHome() {
+  const lv = M.levelOf(profile.xp), jl = profile.journey.level, today = dayKey();
+  const goals = M.ensureGoals(profile, today);
+  const stars = Object.values(profile.journey.stars).reduce((a, b) => a + b, 0);
+  const now = new Date(), dow = (now.getDay() + 6) % 7;
+  const week = ['Пн', 'Вт', 'Ср', 'Чт', 'Пт', 'Сб', 'Вс'].map((nm, i) => {
+    const d = new Date(now); d.setDate(now.getDate() - dow + i);
+    const done = stats.daily[keyOf(d)];
+    return `<div class="day${done ? ' done' : ''}${i === dow ? ' today' : ''}"><span>${nm}</span><i>${done ? '✓' : d.getDate()}</i></div>`;
+  }).join('');
+  const first = Math.max(1, jl - 2);
+  const path = Array.from({ length: 5 }, (_, k) => first + k).map(n => {
+    const s = profile.journey.stars[n] || 0;
+    return `<div class="node${n < jl ? ' done' : n === jl ? ' cur' : ''}"><b>${n}</b><span>${n < jl ? '★'.repeat(s) + '☆'.repeat(3 - s) : n === jl ? 'сейчас' : ''}</span></div>`;
+  }).join('');
+  const got = Object.keys(profile.ach).length, streak = dailyStreak();
+  $('#homeBody').innerHTML = `
+    <header class="home-top">
+      <span class="logo" aria-hidden="true"><svg viewBox="0 0 100 100"><use href="#su0"/></svg></span>
+      <div class="home-name"><strong>Паук</strong><span>Уровень ${lv.level} · ${lv.into} из ${lv.need} XP</span></div>
+      <div class="lvl" aria-hidden="true">${lv.level}</div>
+    </header>
+    <div class="xp" role="img" aria-label="До следующего уровня: ${lv.need - lv.into} XP"><i style="width:${lv.into / lv.need * 100}%"></i></div>
+    ${S && S.started && !S.won ? `<button class="panel resume" data-act="resume"><div><strong>Продолжить партию</strong><span>${modeName()} · ходов: ${S.moves} · ${fmt(S.time)}</span></div><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>` : ''}
+    <section class="panel hero">
+      <div class="panel-head"><h2>Путь</h2><span>★ ${stars}</span></div>
+      <div class="path">${path}</div>
+      <p>Уровень ${jl}: ${M.journeySuits(jl) === 1 ? 'одна масть' : 'две масти'}. Каждый расклад точно сходится.</p>
+      <button class="accent big" data-act="journey">Играть уровень ${jl}</button>
+    </section>
+    <section class="panel">
+      <div class="panel-head"><h2>Расклад дня</h2><span>${streak ? 'Дней подряд: ' + streak : 'Один на всех'}</span></div>
+      <div class="week">${week}</div>
+      <button class="big" data-act="daily">${stats.daily[today] ? 'Сегодня собран · сыграть ещё раз' : 'Играть · +' + (M.XP.win[2] + M.XP.daily) + ' XP'}</button>
+    </section>
+    <section class="panel">
+      <div class="panel-head"><h2>Цели дня</h2><span>+${M.XP.goal} XP за каждую</span></div>
+      <ul class="goals">${goals.map(g => `<li class="${g.got >= g.need ? 'done' : ''}"><div><span>${g.text}</span><b>${g.got >= g.need ? '✓' : g.got + ' / ' + g.need}</b></div><div class="xp"><i style="width:${g.got / g.need * 100}%"></i></div></li>`).join('')}</ul>
+    </section>
+    <div class="tiles">
+      <button data-act="free"><strong>Свободная игра</strong><span>1, 2 или 4 масти</span></button>
+      <button data-act="collection"><strong>Коллекция</strong><span>Столы и рубашки</span></button>
+      <button data-act="ach"><strong>Награды</strong><span>${got} из ${M.ACHIEVEMENTS.length}</span></button>
+    </div>`;
+}
+$('#homeBody').addEventListener('click', e => {
+  const b = e.target.closest('[data-act]');
+  if (!b) return;
+  interacted = true;
+  const act = b.dataset.act, jl = profile.journey.level;
+  if (act === 'resume') showHome(false);
+  else if (act === 'journey') startNew(M.journeySuits(jl), 0, { journey: jl });
+  else if (act === 'daily') startNew(2, 0, { daily: true });
+  else if (act === 'free') openNew();
+  else if (act === 'collection') openCollection();
+  else if (act === 'ach') openAch();
+});
+$('#btnHome').onclick = () => { if (!busy && !drag) { save(); showHome(true); } };
 document.querySelectorAll('.modal').forEach(m => m.addEventListener('pointerdown', e => { if (e.target === m) closeModals(); }));
 
 /* ---------- pointer ---------- */
@@ -964,7 +1359,7 @@ board.addEventListener('contextmenu', e => e.preventDefault());
 document.addEventListener('keydown', e => {
   interacted = true;
   if (e.key === 'Escape') { closeModals(); return; }
-  if (!$('#dlgNew').hidden || !$('#dlgWin').hidden || e.altKey) return;
+  if (!$('#home').hidden || document.querySelector('.modal:not([hidden])') || e.altKey) return;
   if (e.code === 'KeyZ') { e.preventDefault(); undo(); }
   else if (e.ctrlKey || e.metaKey) return;
   else if (e.code === 'KeyH') hint();
@@ -974,7 +1369,7 @@ document.addEventListener('keydown', e => {
 
 /* ---------- timer, resize ---------- */
 setInterval(() => {
-  if (!S || !S.started || S.won || document.hidden) return;
+  if (!S || !S.started || S.won || document.hidden || !$('#home').hidden) return;
   S.time++;
   $('#time').textContent = fmt(S.time);
   if (S.time % 10 === 0) save();
@@ -1086,15 +1481,17 @@ function stopFx() {
 /* ---------- boot ---------- */
 function start(data) {
   const hot = (data && data.game) || (window.claude && window.claude.hot && window.claude.hot.data && window.claude.hot.data.game);
-  if (loadGame(hot) || loadGame(store.get(SAVE_KEY))) return;
+  if (loadGame(hot)) return;
+  if (loadGame(store.get(SAVE_KEY))) { showHome(true); return; }
   // first visit: a one-suit deal the solver has already won, so the first game is fair
   let seed = 0, ok = false;
   for (let k = 0; k < 6 && !ok; k++) { seed = 1 + Math.floor(Math.random() * 999999); ok = !!solve(E.newDeal(1, seed), { playouts: 30, seed }); }
   newGame(1, seed, { solvable: ok });
+  showHome(true);
 }
 try { window.claude?.hot?.snapshot?.(() => ({ game: serialize() })); } catch (e) {}
 if (window.claude?.hot?.ready) window.claude.hot.ready(start); else start(window.claude?.hot?.data ?? {});
-if (location.hash === '#debug') window.__spider = { startNew, get searching() { return searching; }, get S() { return S; }, win, get busy() { return busy; }, legalMoves, doMove, deal, undo, hint };
+if (location.hash === '#debug') window.__spider = { startNew, profile, showHome, get searching() { return searching; }, get S() { return S; }, win, get busy() { return busy; }, legalMoves, doMove, deal, undo, hint };
 
 return {  };
 })();
