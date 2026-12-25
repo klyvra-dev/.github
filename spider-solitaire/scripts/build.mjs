@@ -1,5 +1,5 @@
 // Bundles the game into one self-contained HTML file (dist/spider.html): styles and all modules inlined.
-// The output has no <html>/<head>/<body> wrapper so it can be embedded or published as a single page.
+// The output is a complete document that can be opened directly or published as a single page.
 import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -21,12 +21,21 @@ function wrap(name, code) {
 const html = read('index.html');
 const markup = html.slice(html.indexOf('<!-- body:start -->') + 19, html.indexOf('<!-- body:end -->')).trim();
 const js = ['engine', 'solver', 'meta', 'app'].map(n => wrap(n, read(`src/${n}.js`))).join('\n');
-const out = `<title>Пасьянс Паук</title>
+const out = `<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<title>Пасьянс Паук</title>
+<meta name="claude:search" content="Пасьянс «Паук» (Spider Solitaire), карточная игра для телефона и компьютера на одну, две или четыре масти. Есть путь из уровней со звёздами, расклад дня, цели, награды и коллекция столов и рубашек. Тёмный стол, белые карты, паутина.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="claude:viewport-fit-sides" content="cover">
+<meta name="theme-color" content="#0b0e1d">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;700&family=Outfit:wght@600&family=Unbounded:wght@600&display=swap">
 <style>
+body{margin:0}[hidden]{display:none!important}
 ${read('src/style.css')}</style>
-
+</head>
+<body>
 ${markup}
 
 <script>
@@ -34,6 +43,8 @@ ${markup}
 'use strict';
 ${js}})();
 </script>
+</body>
+</html>
 `;
 mkdirSync(resolve(root, 'dist'), { recursive: true });
 writeFileSync(resolve(root, 'dist/spider.html'), out);

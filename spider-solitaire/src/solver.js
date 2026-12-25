@@ -32,12 +32,34 @@ function playout(start, rand, maxSteps) {
   return null;
 }
 
-/** Tries up to `playouts` random games. Returns the winning move list, or null if none was found. */
-export function solve(deal, { playouts = 40, maxSteps = 900, seed = 1 } = {}) {
-  const rand = rng(seed);
-  for (let n = 0; n < playouts; n++) {
+/** Drops the detours of a random game: whenever a position comes back, everything in between was wasted. */
+export function shorten(start, path) {
+  const g = clone(start), key = () => JSON.stringify(g.cols.map(c => c.map(k => k.id))) + g.stock.length;
+  const seen = new Map([[key(), 0]]);
+  let out = [];
+  for (const m of path) {
+    if (m === 'deal') dealRow(g); else applyMove(g, m[0], m[1], m[2]);
+    for (let c = findComplete(g); c >= 0; c = findComplete(g)) collect(g, c);
+    out.push(m);
+    const k = key();
+    if (seen.has(k)) {
+      const keep = seen.get(k);
+      out = out.slice(0, keep);
+      for (const [q, n] of seen) if (n > keep) seen.delete(q);
+    } else seen.set(k, out.length);
+  }
+  return out;
+}
+
+/**
+ * Tries up to `playouts` random games from any position, for at most `budget` milliseconds.
+ * Returns the winning move list, or null if none was found (which does not prove the position is lost).
+ */
+export function solve(deal, { playouts = 40, maxSteps = 900, seed = 1, budget = Infinity } = {}) {
+  const rand = rng(seed), t0 = Date.now();
+  for (let n = 0; n < playouts && Date.now() - t0 <= budget; n++) {
     const path = playout(deal, rand, maxSteps);
-    if (path) return path;
+    if (path) return shorten(deal, path);
   }
   return null;
 }

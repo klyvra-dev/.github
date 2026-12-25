@@ -57,7 +57,7 @@ body{
 /* ---- buttons ---- */
 button{font:700 13px/1 var(--body); color:var(--ink); background:var(--glass); border:1px solid var(--line);
   border-radius:12px; padding:11px 16px; cursor:pointer; transition:background .15s,transform .1s,opacity .15s}
-button:hover{background:var(--glass-hi)}
+@media (hover:hover){button:hover{background:var(--glass-hi)}}
 button:active{transform:scale(.96)}
 button:focus-visible{outline:2px solid var(--accent); outline-offset:2px}
 button:disabled{opacity:.35; cursor:default}
@@ -78,14 +78,36 @@ button[aria-pressed="false"] .wave,button[aria-pressed="true"] .mute{display:non
 .badge{position:absolute; top:4px; left:calc(50% + 6px); min-width:17px; height:17px; padding:0 4px; box-sizing:border-box; border-radius:9px;
   display:grid; place-items:center; background:var(--accent); color:var(--accent-ink); font:700 10.5px/1 var(--body); font-variant-numeric:tabular-nums}
 @media (max-width:640px){
-  .hud{grid-template-columns:1fr auto}
-  .stats{grid-column:1 / -1; grid-row:2; justify-content:space-between}
-  .stat{flex:1; padding:0 6px}
+  /* phone: one slim row on top, so the table gets the height */
+  .hud{grid-template-columns:auto 1fr auto; gap:10px}
+  .brand div,.stat.runs{display:none}
+  .logo.homebtn,#btnMenu{width:44px; height:44px}
+  .logo.homebtn{border-radius:14px}
+  .stat{flex:1; padding:0 4px}
   .dock{align-self:stretch}
-  .table{margin-inline:-8px}
-  #web{right:-8px}
+  .table{margin-inline:-10px}
+  #web{right:-6px}
   .act{flex:1; min-width:0; padding:9px 2px 8px}
 }
+@media (max-height:480px) and (orientation:landscape){
+  /* phone on its side: the bars become columns and the cards take the full height */
+  body{padding-block:8px}
+  .app{flex-direction:row; gap:10px; align-items:stretch}
+  .hud{display:flex; flex-direction:column; justify-content:space-between; align-items:center; gap:8px}
+  .brand div,.stat.runs{display:none}
+  .stats{flex-direction:column; gap:10px; padding:10px 2px}
+  .stat{padding:0 8px}
+  .stats .stat+.stat{border-left:0}
+  .logo.homebtn,#btnMenu{width:44px; height:44px}
+  .dock{flex-direction:column; align-self:center}
+  .act{min-width:66px}
+  .table{margin:0}
+  #web,#spider{display:none}
+}
+#btnAuto{position:absolute; left:50%; bottom:10px; transform:translateX(-50%); z-index:6500; padding:15px 22px; font-size:15px; border-radius:16px;
+  box-shadow:0 2px 4px rgba(5,8,20,.3),0 8px 16px rgba(5,8,20,.3),0 16px 36px rgba(5,8,20,.35); animation:offer .22s ease-out}
+#btnAuto:active{transform:translateX(-50%) scale(.97)}
+@keyframes offer{from{opacity:0; transform:translate(-50%,10px)}}
 
 .table{flex:1; min-height:0; position:relative}
 #web{position:absolute; right:-16px; top:-6px; width:min(46vmin,360px); height:min(46vmin,360px); opacity:.1; pointer-events:none}
@@ -99,12 +121,12 @@ button[aria-pressed="false"] .wave,button[aria-pressed="true"] .mute{display:non
 @keyframes bob{0%{transform:translateY(-22px)}40%{transform:translateY(34px)}100%{transform:translateY(-22px)}}
 #board{position:absolute; inset:0; user-select:none; -webkit-user-select:none; touch-action:none}
 
-.slot{position:absolute; left:0; top:0; width:1em; height:1.4em; box-sizing:border-box; border-radius:.1em;
+.slot{position:absolute; left:0; top:0; width:1em; height:var(--ch); box-sizing:border-box; border-radius:.1em;
   border:1px solid var(--line); background:rgba(255,255,255,.035); transition:border-color .15s,background .15s}
 .slot.found{background:none; border-color:rgba(255,255,255,.07)}
 .slot.target,.slot.hint-dst{border-color:var(--accent); background:color-mix(in srgb,var(--accent) 16%,transparent)}
 
-.card{position:absolute; left:0; top:0; width:1em; height:1.4em; cursor:pointer;
+.card{position:absolute; left:0; top:0; width:1em; height:var(--ch); cursor:pointer;
   transition:transform .3s cubic-bezier(.2,.85,.25,1) var(--d,0ms)}
 .flip{position:absolute; inset:0}
 .face,.back{position:absolute; inset:0; box-sizing:border-box; border-radius:.1em}
@@ -118,6 +140,7 @@ button[aria-pressed="false"] .wave,button[aria-pressed="true"] .mute{display:non
 .card.red .face{color:var(--red)}
 .back{border:1px solid rgba(255,255,255,.22); background:linear-gradient(150deg,var(--back),var(--back-deep));
   box-shadow:0 -1px 3px rgba(6,9,24,.35)}
+.card.deep .face,.card.deep .back{box-shadow:none}
 .idx{position:absolute; left:.15em; top:.13em; display:flex; align-items:center; gap:.07em; font:600 .3em/1 var(--rank); letter-spacing:-.03em}
 .idx svg{width:.78em; height:.78em}
 .face svg{fill:currentColor; display:block}
@@ -126,16 +149,15 @@ button[aria-pressed="false"] .wave,button[aria-pressed="true"] .mute{display:non
 .pip{position:absolute; left:50%; top:60%; width:.5em; height:.5em; transform:translate(-50%,-50%)}
 .rich .pip{top:50%}
 .card.ace .pip{width:.58em; height:.58em}
-.medal{position:absolute; left:.17em; right:.17em; top:.44em; bottom:.44em; border-radius:.07em; display:grid; place-items:center;
-  border:1px solid color-mix(in srgb,currentColor 22%,transparent); background:color-mix(in srgb,currentColor 7%,transparent)}
-.medal b{font:600 .4em/1 var(--rank)}
-.medal .mp{position:absolute; width:.14em; height:.14em}
-.medal .mp.a{right:.04em; top:.04em}
-.medal .mp.b{left:.04em; bottom:.04em; transform:rotate(180deg)}
-#board:not(.rich) .medal{top:.52em; bottom:.12em}
+.medal{position:absolute; left:50%; top:50%; width:.62em; transform:translate(-50%,-50%)}
+.medal svg{width:100%}
 /* phone-size cards: a bigger corner index, since that is all a stacked card shows */
-#board:not(.rich) .idx{font-size:.37em; left:.1em; top:.1em}
-#board:not(.rich) .pip{top:66%; width:.44em; height:.44em}
+#board:not(.rich) .idx{font-size:.5em; left:.1em; top:.08em; gap:.04em; letter-spacing:-.06em}
+#board:not(.rich) .idx svg{width:.66em; height:.66em}
+#board:not(.rich) .medal{top:71%; width:.6em}
+:root.four .card.s2 .face,:root.four .mini.s2{color:#11845b}
+:root.four .card.s3 .face,:root.four .mini.s3{color:#2465d8}
+#board:not(.rich) .pip{top:71%; width:.52em; height:.52em}
 .back::after{content:""; position:absolute; inset:.09em; border-radius:.06em; border:1px solid rgba(255,255,255,.3);
   background:radial-gradient(circle at 50% 50%,rgba(255,255,255,.55) 0 .04em,transparent .045em),
     repeating-radial-gradient(circle at 50% 50%,transparent 0 .1em,rgba(255,255,255,.13) .1em .112em)}
@@ -260,16 +282,28 @@ button.big{padding:15px 16px; font-size:15px; border-radius:16px}
 .resume strong{font-size:15px}
 .resume span{font-weight:500; font-size:12.5px; color:var(--muted)}
 .resume svg{width:22px; height:22px; flex:none; color:var(--accent)}
-.path{display:flex; justify-content:space-between; position:relative}
-.path::before{content:""; position:absolute; left:8%; right:8%; top:19px; height:2px; background:var(--line)}
-.node{position:relative; flex:1; display:flex; flex-direction:column; align-items:center; gap:6px; min-width:0}
-.node b{width:38px; height:38px; border-radius:50%; display:grid; place-items:center; font:700 14px/1 var(--body);
-  background:var(--panel); border:2px solid var(--line); color:var(--muted)}
-.node.done b{background:var(--accent); border-color:var(--accent); color:var(--accent-ink)}
-.node.cur b{border-color:var(--accent); color:var(--ink); transform:scale(1.18); box-shadow:0 0 0 5px color-mix(in srgb,var(--accent) 22%,transparent)}
-.node span{font-size:11px; font-weight:700; color:var(--accent); height:13px; letter-spacing:.02em}
+.path{overflow-x:auto; scrollbar-width:none; margin-inline:-18px; overscroll-behavior-x:contain;
+  -webkit-mask-image:linear-gradient(90deg,transparent,#000 28px,#000 calc(100% - 28px),transparent); mask-image:linear-gradient(90deg,transparent,#000 28px,#000 calc(100% - 28px),transparent)}
+.path::-webkit-scrollbar{display:none}
+.path>div{position:relative; height:112px; margin:0 16px}
+.strands{position:absolute; left:0; top:0}
+.strands path{fill:none; stroke:var(--ink); stroke-width:1; opacity:.3}
+.node{position:absolute; width:60px; height:84px; margin:-22px 0 0 -30px; padding:0; background:none!important; border:0; display:flex; flex-direction:column; align-items:center; gap:5px}
+.node:disabled{opacity:1}
+.node b{flex:none; width:44px; height:44px; box-sizing:border-box; border-radius:50%; display:grid; place-items:center; font:700 15px/1 var(--body); font-variant-numeric:tabular-nums;
+  background:var(--panel); border:1px solid var(--line); color:var(--muted)}
+.node.done b{background:color-mix(in srgb,var(--back) 70%,var(--panel)); border-color:rgba(255,255,255,.28); color:#fff}
+.node.cur b{background:var(--accent); border-color:var(--accent); color:var(--accent-ink); box-shadow:0 0 0 6px color-mix(in srgb,var(--accent) 22%,transparent)}
+.node span{font-size:12px; line-height:1; color:var(--accent); letter-spacing:.04em}
+.node u{text-decoration:none; color:var(--muted); opacity:.5}
+.guide{width:26px; height:39px; margin-top:-6px; overflow:hidden; animation:sway-s 5s ease-in-out infinite; transform-origin:50% 0}
+.guide,.guide *{fill:var(--ink); stroke:none}
+.node .th,.node .lg{fill:none}
+#spiderling .th,#spiderling .lg{fill:none; stroke:var(--ink); stroke-width:1.6; stroke-linecap:round}
+@keyframes sway-s{0%,100%{transform:rotate(-5deg)}50%{transform:rotate(5deg)}}
 .week{display:flex; justify-content:space-between; gap:4px}
-.day{flex:1; display:flex; flex-direction:column; align-items:center; gap:6px}
+.day{flex:1; min-width:0; display:flex; flex-direction:column; align-items:center; gap:6px; padding:4px 0; background:none; border:0; border-radius:12px}
+.day:disabled{opacity:.45}
 .day span{font-size:11px; font-weight:700; color:var(--muted)}
 .day i{font-style:normal; width:32px; height:32px; max-width:100%; border-radius:50%; display:grid; place-items:center; font-weight:700; font-size:12.5px;
   background:var(--glass); color:var(--muted); font-variant-numeric:tabular-nums}
@@ -281,11 +315,37 @@ button.big{padding:15px 16px; font-size:15px; border-radius:16px}
 .goals b{color:var(--muted); font-variant-numeric:tabular-nums; white-space:nowrap}
 .goals li.done b{color:var(--accent)}
 .goals li.done span{color:var(--muted)}
-.tiles{display:grid; grid-template-columns:repeat(3,1fr); gap:8px}
+.tiles{display:grid; grid-template-columns:repeat(2,1fr); gap:8px}
 .tiles button{display:flex; flex-direction:column; align-items:flex-start; gap:6px; text-align:left; padding:14px 12px; border-radius:18px; min-width:0}
 .tiles strong{font-size:13px; line-height:1.25}
 .tiles span{font-weight:500; font-size:11.5px; color:var(--muted); line-height:1.3}
+.menu{display:flex; flex-direction:column; gap:6px}
+.menu button{display:flex; flex-direction:column; gap:5px; text-align:left; padding:13px 14px; border-radius:14px; min-height:46px; justify-content:center}
+.menu strong{font-size:14px; line-height:1.2}
+.menu span{font-weight:500; font-size:12.5px; line-height:1.35; color:var(--muted)}
+#menuInfo{margin-top:6px}
+.snd{display:flex; align-items:center; justify-content:center; gap:8px}
+.snd svg{width:19px; height:19px}
+.row button{min-height:44px}
+.help{list-style:none; margin:0; padding:0; display:flex; flex-direction:column; gap:14px}
+.help li{display:grid; grid-template-columns:104px 1fr; gap:14px; align-items:center}
+.help p{color:var(--ink); font-size:14px; line-height:1.4}
+.pics{display:flex; justify-content:center}
+.mini{width:32px; height:44px; box-sizing:border-box; border-radius:6px; background:linear-gradient(180deg,#fff,var(--card)); color:var(--black); display:flex; flex-direction:column; align-items:center; justify-content:center; gap:3px;
+  font:600 15px/1 var(--rank); box-shadow:0 1px 3px rgba(6,9,24,.4)}
+.mini+.mini{margin-left:-8px}
+.mini svg{width:12px; height:12px; fill:currentColor}
+.mini.s1,.mini.s3{color:var(--red)}
+.mini.gap svg{display:none}
+.mini.bk{background:linear-gradient(150deg,var(--back),var(--back-deep)); border:1px solid rgba(255,255,255,.3)}
+.mini.hole{background:none; border:1px dashed var(--muted); box-shadow:none}
+.mini.hole+.mini{margin-left:8px}
+#statTable{width:100%; border-collapse:collapse; font-variant-numeric:tabular-nums}
+#statTable th,#statTable td{padding:10px 4px; text-align:right; font-weight:700; font-size:14px; border-top:1px solid var(--line)}
+#statTable tr:first-child th{border-top:0; font-size:12.5px; color:var(--muted)}
+#statTable th[scope=row]{text-align:left; font-weight:500; color:var(--muted); font-size:13px}
 @media (prefers-reduced-motion:reduce){
+  .guide,#btnAuto{animation:none}
   .card,.flip{transition-duration:.01s!important}
   .sheet,.card.shake .flip,.stat b.bump,#spider,.card.land .flip,.stars i.on{animation:none}
   .xp i{transition:none}

@@ -1,7 +1,15 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
 <title>Пасьянс Паук</title>
+<meta name="claude:search" content="Пасьянс «Паук» (Spider Solitaire), карточная игра для телефона и компьютера на одну, две или четыре масти. Есть путь из уровней со звёздами, расклад дня, цели, награды и коллекция столов и рубашек. Тёмный стол, белые карты, паутина.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="claude:viewport-fit-sides" content="cover">
+<meta name="theme-color" content="#0b0e1d">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;700&family=Outfit:wght@600&family=Unbounded:wght@600&display=swap">
 <style>
+body{margin:0}[hidden]{display:none!important}
 /* Layout: slim status bar on top, the table in the middle, a floating action dock at the bottom.
    Every card is an absolutely placed element that glides between piles. */
 :root{
@@ -61,7 +69,7 @@ body{
 /* ---- buttons ---- */
 button{font:700 13px/1 var(--body); color:var(--ink); background:var(--glass); border:1px solid var(--line);
   border-radius:12px; padding:11px 16px; cursor:pointer; transition:background .15s,transform .1s,opacity .15s}
-button:hover{background:var(--glass-hi)}
+@media (hover:hover){button:hover{background:var(--glass-hi)}}
 button:active{transform:scale(.96)}
 button:focus-visible{outline:2px solid var(--accent); outline-offset:2px}
 button:disabled{opacity:.35; cursor:default}
@@ -82,14 +90,36 @@ button[aria-pressed="false"] .wave,button[aria-pressed="true"] .mute{display:non
 .badge{position:absolute; top:4px; left:calc(50% + 6px); min-width:17px; height:17px; padding:0 4px; box-sizing:border-box; border-radius:9px;
   display:grid; place-items:center; background:var(--accent); color:var(--accent-ink); font:700 10.5px/1 var(--body); font-variant-numeric:tabular-nums}
 @media (max-width:640px){
-  .hud{grid-template-columns:1fr auto}
-  .stats{grid-column:1 / -1; grid-row:2; justify-content:space-between}
-  .stat{flex:1; padding:0 6px}
+  /* phone: one slim row on top, so the table gets the height */
+  .hud{grid-template-columns:auto 1fr auto; gap:10px}
+  .brand div,.stat.runs{display:none}
+  .logo.homebtn,#btnMenu{width:44px; height:44px}
+  .logo.homebtn{border-radius:14px}
+  .stat{flex:1; padding:0 4px}
   .dock{align-self:stretch}
-  .table{margin-inline:-8px}
-  #web{right:-8px}
+  .table{margin-inline:-10px}
+  #web{right:-6px}
   .act{flex:1; min-width:0; padding:9px 2px 8px}
 }
+@media (max-height:480px) and (orientation:landscape){
+  /* phone on its side: the bars become columns and the cards take the full height */
+  body{padding-block:8px}
+  .app{flex-direction:row; gap:10px; align-items:stretch}
+  .hud{display:flex; flex-direction:column; justify-content:space-between; align-items:center; gap:8px}
+  .brand div,.stat.runs{display:none}
+  .stats{flex-direction:column; gap:10px; padding:10px 2px}
+  .stat{padding:0 8px}
+  .stats .stat+.stat{border-left:0}
+  .logo.homebtn,#btnMenu{width:44px; height:44px}
+  .dock{flex-direction:column; align-self:center}
+  .act{min-width:66px}
+  .table{margin:0}
+  #web,#spider{display:none}
+}
+#btnAuto{position:absolute; left:50%; bottom:10px; transform:translateX(-50%); z-index:6500; padding:15px 22px; font-size:15px; border-radius:16px;
+  box-shadow:0 2px 4px rgba(5,8,20,.3),0 8px 16px rgba(5,8,20,.3),0 16px 36px rgba(5,8,20,.35); animation:offer .22s ease-out}
+#btnAuto:active{transform:translateX(-50%) scale(.97)}
+@keyframes offer{from{opacity:0; transform:translate(-50%,10px)}}
 
 .table{flex:1; min-height:0; position:relative}
 #web{position:absolute; right:-16px; top:-6px; width:min(46vmin,360px); height:min(46vmin,360px); opacity:.1; pointer-events:none}
@@ -103,12 +133,12 @@ button[aria-pressed="false"] .wave,button[aria-pressed="true"] .mute{display:non
 @keyframes bob{0%{transform:translateY(-22px)}40%{transform:translateY(34px)}100%{transform:translateY(-22px)}}
 #board{position:absolute; inset:0; user-select:none; -webkit-user-select:none; touch-action:none}
 
-.slot{position:absolute; left:0; top:0; width:1em; height:1.4em; box-sizing:border-box; border-radius:.1em;
+.slot{position:absolute; left:0; top:0; width:1em; height:var(--ch); box-sizing:border-box; border-radius:.1em;
   border:1px solid var(--line); background:rgba(255,255,255,.035); transition:border-color .15s,background .15s}
 .slot.found{background:none; border-color:rgba(255,255,255,.07)}
 .slot.target,.slot.hint-dst{border-color:var(--accent); background:color-mix(in srgb,var(--accent) 16%,transparent)}
 
-.card{position:absolute; left:0; top:0; width:1em; height:1.4em; cursor:pointer;
+.card{position:absolute; left:0; top:0; width:1em; height:var(--ch); cursor:pointer;
   transition:transform .3s cubic-bezier(.2,.85,.25,1) var(--d,0ms)}
 .flip{position:absolute; inset:0}
 .face,.back{position:absolute; inset:0; box-sizing:border-box; border-radius:.1em}
@@ -122,6 +152,7 @@ button[aria-pressed="false"] .wave,button[aria-pressed="true"] .mute{display:non
 .card.red .face{color:var(--red)}
 .back{border:1px solid rgba(255,255,255,.22); background:linear-gradient(150deg,var(--back),var(--back-deep));
   box-shadow:0 -1px 3px rgba(6,9,24,.35)}
+.card.deep .face,.card.deep .back{box-shadow:none}
 .idx{position:absolute; left:.15em; top:.13em; display:flex; align-items:center; gap:.07em; font:600 .3em/1 var(--rank); letter-spacing:-.03em}
 .idx svg{width:.78em; height:.78em}
 .face svg{fill:currentColor; display:block}
@@ -130,16 +161,15 @@ button[aria-pressed="false"] .wave,button[aria-pressed="true"] .mute{display:non
 .pip{position:absolute; left:50%; top:60%; width:.5em; height:.5em; transform:translate(-50%,-50%)}
 .rich .pip{top:50%}
 .card.ace .pip{width:.58em; height:.58em}
-.medal{position:absolute; left:.17em; right:.17em; top:.44em; bottom:.44em; border-radius:.07em; display:grid; place-items:center;
-  border:1px solid color-mix(in srgb,currentColor 22%,transparent); background:color-mix(in srgb,currentColor 7%,transparent)}
-.medal b{font:600 .4em/1 var(--rank)}
-.medal .mp{position:absolute; width:.14em; height:.14em}
-.medal .mp.a{right:.04em; top:.04em}
-.medal .mp.b{left:.04em; bottom:.04em; transform:rotate(180deg)}
-#board:not(.rich) .medal{top:.52em; bottom:.12em}
+.medal{position:absolute; left:50%; top:50%; width:.62em; transform:translate(-50%,-50%)}
+.medal svg{width:100%}
 /* phone-size cards: a bigger corner index, since that is all a stacked card shows */
-#board:not(.rich) .idx{font-size:.37em; left:.1em; top:.1em}
-#board:not(.rich) .pip{top:66%; width:.44em; height:.44em}
+#board:not(.rich) .idx{font-size:.5em; left:.1em; top:.08em; gap:.04em; letter-spacing:-.06em}
+#board:not(.rich) .idx svg{width:.66em; height:.66em}
+#board:not(.rich) .medal{top:71%; width:.6em}
+:root.four .card.s2 .face,:root.four .mini.s2{color:#11845b}
+:root.four .card.s3 .face,:root.four .mini.s3{color:#2465d8}
+#board:not(.rich) .pip{top:71%; width:.52em; height:.52em}
 .back::after{content:""; position:absolute; inset:.09em; border-radius:.06em; border:1px solid rgba(255,255,255,.3);
   background:radial-gradient(circle at 50% 50%,rgba(255,255,255,.55) 0 .04em,transparent .045em),
     repeating-radial-gradient(circle at 50% 50%,transparent 0 .1em,rgba(255,255,255,.13) .1em .112em)}
@@ -264,16 +294,28 @@ button.big{padding:15px 16px; font-size:15px; border-radius:16px}
 .resume strong{font-size:15px}
 .resume span{font-weight:500; font-size:12.5px; color:var(--muted)}
 .resume svg{width:22px; height:22px; flex:none; color:var(--accent)}
-.path{display:flex; justify-content:space-between; position:relative}
-.path::before{content:""; position:absolute; left:8%; right:8%; top:19px; height:2px; background:var(--line)}
-.node{position:relative; flex:1; display:flex; flex-direction:column; align-items:center; gap:6px; min-width:0}
-.node b{width:38px; height:38px; border-radius:50%; display:grid; place-items:center; font:700 14px/1 var(--body);
-  background:var(--panel); border:2px solid var(--line); color:var(--muted)}
-.node.done b{background:var(--accent); border-color:var(--accent); color:var(--accent-ink)}
-.node.cur b{border-color:var(--accent); color:var(--ink); transform:scale(1.18); box-shadow:0 0 0 5px color-mix(in srgb,var(--accent) 22%,transparent)}
-.node span{font-size:11px; font-weight:700; color:var(--accent); height:13px; letter-spacing:.02em}
+.path{overflow-x:auto; scrollbar-width:none; margin-inline:-18px; overscroll-behavior-x:contain;
+  -webkit-mask-image:linear-gradient(90deg,transparent,#000 28px,#000 calc(100% - 28px),transparent); mask-image:linear-gradient(90deg,transparent,#000 28px,#000 calc(100% - 28px),transparent)}
+.path::-webkit-scrollbar{display:none}
+.path>div{position:relative; height:112px; margin:0 16px}
+.strands{position:absolute; left:0; top:0}
+.strands path{fill:none; stroke:var(--ink); stroke-width:1; opacity:.3}
+.node{position:absolute; width:60px; height:84px; margin:-22px 0 0 -30px; padding:0; background:none!important; border:0; display:flex; flex-direction:column; align-items:center; gap:5px}
+.node:disabled{opacity:1}
+.node b{flex:none; width:44px; height:44px; box-sizing:border-box; border-radius:50%; display:grid; place-items:center; font:700 15px/1 var(--body); font-variant-numeric:tabular-nums;
+  background:var(--panel); border:1px solid var(--line); color:var(--muted)}
+.node.done b{background:color-mix(in srgb,var(--back) 70%,var(--panel)); border-color:rgba(255,255,255,.28); color:#fff}
+.node.cur b{background:var(--accent); border-color:var(--accent); color:var(--accent-ink); box-shadow:0 0 0 6px color-mix(in srgb,var(--accent) 22%,transparent)}
+.node span{font-size:12px; line-height:1; color:var(--accent); letter-spacing:.04em}
+.node u{text-decoration:none; color:var(--muted); opacity:.5}
+.guide{width:26px; height:39px; margin-top:-6px; overflow:hidden; animation:sway-s 5s ease-in-out infinite; transform-origin:50% 0}
+.guide,.guide *{fill:var(--ink); stroke:none}
+.node .th,.node .lg{fill:none}
+#spiderling .th,#spiderling .lg{fill:none; stroke:var(--ink); stroke-width:1.6; stroke-linecap:round}
+@keyframes sway-s{0%,100%{transform:rotate(-5deg)}50%{transform:rotate(5deg)}}
 .week{display:flex; justify-content:space-between; gap:4px}
-.day{flex:1; display:flex; flex-direction:column; align-items:center; gap:6px}
+.day{flex:1; min-width:0; display:flex; flex-direction:column; align-items:center; gap:6px; padding:4px 0; background:none; border:0; border-radius:12px}
+.day:disabled{opacity:.45}
 .day span{font-size:11px; font-weight:700; color:var(--muted)}
 .day i{font-style:normal; width:32px; height:32px; max-width:100%; border-radius:50%; display:grid; place-items:center; font-weight:700; font-size:12.5px;
   background:var(--glass); color:var(--muted); font-variant-numeric:tabular-nums}
@@ -285,23 +327,51 @@ button.big{padding:15px 16px; font-size:15px; border-radius:16px}
 .goals b{color:var(--muted); font-variant-numeric:tabular-nums; white-space:nowrap}
 .goals li.done b{color:var(--accent)}
 .goals li.done span{color:var(--muted)}
-.tiles{display:grid; grid-template-columns:repeat(3,1fr); gap:8px}
+.tiles{display:grid; grid-template-columns:repeat(2,1fr); gap:8px}
 .tiles button{display:flex; flex-direction:column; align-items:flex-start; gap:6px; text-align:left; padding:14px 12px; border-radius:18px; min-width:0}
 .tiles strong{font-size:13px; line-height:1.25}
 .tiles span{font-weight:500; font-size:11.5px; color:var(--muted); line-height:1.3}
+.menu{display:flex; flex-direction:column; gap:6px}
+.menu button{display:flex; flex-direction:column; gap:5px; text-align:left; padding:13px 14px; border-radius:14px; min-height:46px; justify-content:center}
+.menu strong{font-size:14px; line-height:1.2}
+.menu span{font-weight:500; font-size:12.5px; line-height:1.35; color:var(--muted)}
+#menuInfo{margin-top:6px}
+.snd{display:flex; align-items:center; justify-content:center; gap:8px}
+.snd svg{width:19px; height:19px}
+.row button{min-height:44px}
+.help{list-style:none; margin:0; padding:0; display:flex; flex-direction:column; gap:14px}
+.help li{display:grid; grid-template-columns:104px 1fr; gap:14px; align-items:center}
+.help p{color:var(--ink); font-size:14px; line-height:1.4}
+.pics{display:flex; justify-content:center}
+.mini{width:32px; height:44px; box-sizing:border-box; border-radius:6px; background:linear-gradient(180deg,#fff,var(--card)); color:var(--black); display:flex; flex-direction:column; align-items:center; justify-content:center; gap:3px;
+  font:600 15px/1 var(--rank); box-shadow:0 1px 3px rgba(6,9,24,.4)}
+.mini+.mini{margin-left:-8px}
+.mini svg{width:12px; height:12px; fill:currentColor}
+.mini.s1,.mini.s3{color:var(--red)}
+.mini.gap svg{display:none}
+.mini.bk{background:linear-gradient(150deg,var(--back),var(--back-deep)); border:1px solid rgba(255,255,255,.3)}
+.mini.hole{background:none; border:1px dashed var(--muted); box-shadow:none}
+.mini.hole+.mini{margin-left:8px}
+#statTable{width:100%; border-collapse:collapse; font-variant-numeric:tabular-nums}
+#statTable th,#statTable td{padding:10px 4px; text-align:right; font-weight:700; font-size:14px; border-top:1px solid var(--line)}
+#statTable tr:first-child th{border-top:0; font-size:12.5px; color:var(--muted)}
+#statTable th[scope=row]{text-align:left; font-weight:500; color:var(--muted); font-size:13px}
 @media (prefers-reduced-motion:reduce){
+  .guide,#btnAuto{animation:none}
   .card,.flip{transition-duration:.01s!important}
   .sheet,.card.shake .flip,.stat b.bump,#spider,.card.land .flip,.stars i.on{animation:none}
   .xp i{transition:none}
 }
 </style>
-
+</head>
+<body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
   <defs>
     <path id="su0" d="M50 6C62 26 92 42 92 62c0 14-11 22-22 22-7 0-13-3-17-8 1 9 5 15 11 19H36c6-4 10-10 11-19-4 5-10 8-17 8C19 84 8 76 8 62 8 42 38 26 50 6Z"/>
     <path id="su1" d="M50 90C20 64 8 46 8 31 8 17 19 9 30 9c9 0 16 5 20 13 4-8 11-13 20-13 11 0 22 8 22 22 0 15-12 33-42 59Z"/>
     <g id="su2"><circle cx="50" cy="27" r="19"/><circle cx="28" cy="58" r="19"/><circle cx="72" cy="58" r="19"/><circle cx="50" cy="50" r="13"/><path d="M50 56c0 19-6 32-14 39h28c-8-7-14-20-14-39Z"/></g>
     <path id="su3" d="M50 5C60 22 74 38 88 50 74 62 60 78 50 95 40 78 26 62 12 50 26 38 40 22 50 5Z"/>
+    <g id="spiderling"><path class="th" d="M20-40V34"/><path class="lg" d="M16 38Q7 31 4 39M15 41Q4 39 2 48M15 44Q5 47 4 56M24 38Q33 31 36 39M25 41Q36 39 38 48M25 44Q35 47 36 56"/><circle cx="20" cy="36" r="4.500"/><ellipse cx="20" cy="46" rx="7" ry="8.500"/></g>
   </defs>
 </svg>
 
@@ -315,24 +385,22 @@ button.big{padding:15px 16px; font-size:15px; border-radius:16px}
       <div class="stat"><span>Счёт</span><b id="score">500</b></div>
       <div class="stat"><span>Ходы</span><b id="moves">0</b></div>
       <div class="stat"><span>Время</span><b id="time">0:00</b></div>
-      <div class="stat"><span>Ряды</span><div id="runs" role="img" aria-label="Собрано рядов: 0 из 8"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div></div>
+      <div class="stat runs"><span>Ряды</span><div id="runs" role="img" aria-label="Собрано рядов: 0 из 8"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div></div>
     </div>
     <div class="quick">
-      <button id="btnSkin" class="icon" title="Коллекция: столы и рубашки" aria-label="Коллекция"><svg viewBox="0 0 24 24"><circle cx="9" cy="9.5" r="5"/><circle cx="15" cy="9.5" r="5"/><circle cx="12" cy="15" r="5"/></svg></button>
-      <button id="btnSound" class="icon" aria-pressed="true" title="Звук" aria-label="Звук"><svg viewBox="0 0 24 24"><path d="M4 9.5v5h3.5L12 18V6L7.5 9.5H4Z"/><path class="wave" d="M15.5 9a4.5 4.5 0 0 1 0 6M18 6.5a8 8 0 0 1 0 11"/><path class="mute" d="M16 9.5l5 5M21 9.5l-5 5"/></svg></button>
+      <button id="btnMenu" class="icon" title="Меню" aria-label="Меню"><svg viewBox="0 0 24 24"><path d="M5 8h14M5 16h14"/></svg></button>
     </div>
   </header>
   <main class="table">
     <svg id="web" viewBox="0 0 100 100" aria-hidden="true"></svg>
     <svg id="spider" viewBox="0 0 40 130" aria-hidden="true"><line x1="20" y1="-80" x2="20" y2="96"/><path d="M16 100Q7 93 4 101M15 103Q4 101 2 110M15 106Q5 109 4 118M16 109Q10 116 11 124M24 100Q33 93 36 101M25 103Q36 101 38 110M25 106Q35 109 36 118M24 109Q30 116 29 124"/><circle cx="20" cy="98" r="4.5"/><ellipse cx="20" cy="109" rx="7" ry="8.5"/></svg>
     <div id="board" aria-label="Игровой стол"></div>
+    <button id="btnAuto" class="accent" hidden>Собрать до конца</button>
   </main>
   <nav class="dock" aria-label="Действия">
     <button id="btnUndo" class="act" title="Отменить ход (Z)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5 4 10l5 5M4 10h10a5 5 0 0 1 0 10h-3"/></svg><span>Отмена</span></button>
     <button id="btnHint" class="act" title="Показать ход (H)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-4 10.5c.8.8 1 1.5 1 2.5h6c0-1 .2-1.7 1-2.5A6 6 0 0 0 12 3Z"/></svg><span>Подсказка</span></button>
     <button id="btnDeal" class="act" title="Раздать карты из колоды (D)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 3.5h9a2 2 0 0 1 2 2V16M5 8a2 2 0 0 1 2-2h7a2 2 0 0 1 2 2v10.500a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V8Z"/></svg><span>Раздать</span><b id="deals" class="badge">5</b></button>
-    <button id="btnRestart" class="act" title="Начать этот расклад заново"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12a8 8 0 1 0 2.6-5.900M4 4v5h5"/></svg><span>Заново</span></button>
-    <button id="btnNew" class="act accent" title="Новая игра (N)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg><span>Новая</span></button>
   </nav>
 </div>
 
@@ -345,11 +413,53 @@ button.big{padding:15px 16px; font-size:15px; border-radius:16px}
   <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="dlgNewT">
     <h2 id="dlgNewT">Новая игра</h2>
     <p>Соберите восемь рядов от короля до туза одной масти. Чем больше мастей, тем труднее.</p>
+    <button id="btnFreeResume" class="accent" hidden>Продолжить начатую партию</button>
     <div class="opts" id="opts"></div>
     <label class="check" for="chkSolv"><span>Только решаемые расклады<small>Работает для одной и двух мастей</small></span><input type="checkbox" id="chkSolv" checked></label>
     <label class="seed" for="seedIn">Номер расклада <input id="seedIn" inputmode="numeric" maxlength="6" placeholder="случайный" autocomplete="off"></label>
-    <p class="keys">Клик по карте переносит её на лучшее место. Клавиши: Z — отмена, H — подсказка, D — раздать, N — новая игра.</p>
+    <p class="keys">Клавиши: Z — отмена, H — подсказка, D — раздать, N — новая игра.</p>
     <div class="row"><button id="btnCloseNew">Вернуться к игре</button></div>
+  </div>
+</div>
+
+<div class="modal" id="dlgMenu" hidden>
+  <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="dlgMenuT">
+    <div><h2 id="dlgMenuT">Партия</h2><p id="menuInfo"></p></div>
+    <div class="menu">
+      <button id="btnCheck"><strong>Можно ли ещё выиграть?</strong><span>Проверю позицию и, если нужно, верну к выигрышной</span></button>
+      <button id="btnRestart"><strong>Начать расклад заново</strong><span>Те же карты, ходы обнулятся</span></button>
+      <button id="btnNew"><strong>Новая свободная игра</strong><span>1, 2 или 4 масти, номер расклада</span></button>
+      <button id="btnSkin"><strong>Столы и рубашки</strong></button>
+      <button id="btnHelp"><strong>Как играть</strong></button>
+    </div>
+    <label class="check" for="chkFour"><span>Свой цвет для каждой масти<small>Трефы зелёные, бубны синие</small></span><input type="checkbox" id="chkFour"></label>
+    <div class="row"><button id="btnSound" class="snd" aria-pressed="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.500v5h3.500L12 18V6L7.500 9.500H4Z"/><path class="wave" d="M15.500 9a4.500 4.500 0 0 1 0 6M18 6.500a8 8 0 0 1 0 11"/><path class="mute" d="M16 9.500l5 5M21 9.500l-5 5"/></svg>Звук</button><button data-close class="accent">К игре</button></div>
+  </div>
+</div>
+
+<div class="modal" id="dlgStuck" hidden>
+  <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="stuckT">
+    <h2 id="stuckT"></h2>
+    <p id="stuckP" aria-live="polite"></p>
+    <button id="btnRescue" class="accent big">Вернуть к выигрышной позиции</button>
+    <div class="row"><button id="btnStuckUndo">Отменить ход</button><button id="btnStuckRestart">Заново</button><button data-close>Закрыть</button></div>
+  </div>
+</div>
+
+<div class="modal" id="dlgHelp" hidden>
+  <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="dlgHelpT">
+    <h2 id="dlgHelpT">Как играть</h2>
+    <ul class="help" id="helpList"></ul>
+    <p>Коснитесь карты, и она сама уйдёт на лучшее место. Или перетащите её.</p>
+    <div class="row"><button data-close class="accent">Понятно</button></div>
+  </div>
+</div>
+
+<div class="modal" id="dlgStats" hidden>
+  <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="dlgStatsT">
+    <h2 id="dlgStatsT">Статистика</h2>
+    <table id="statTable"></table>
+    <div class="row"><button data-close>Готово</button></div>
   </div>
 </div>
 
@@ -586,17 +696,39 @@ function playout(start, rand, maxSteps) {
   return null;
 }
 
-/** Tries up to `playouts` random games. Returns the winning move list, or null if none was found. */
-function solve(deal, { playouts = 40, maxSteps = 900, seed = 1 } = {}) {
-  const rand = rng(seed);
-  for (let n = 0; n < playouts; n++) {
+/** Drops the detours of a random game: whenever a position comes back, everything in between was wasted. */
+function shorten(start, path) {
+  const g = clone(start), key = () => JSON.stringify(g.cols.map(c => c.map(k => k.id))) + g.stock.length;
+  const seen = new Map([[key(), 0]]);
+  let out = [];
+  for (const m of path) {
+    if (m === 'deal') dealRow(g); else applyMove(g, m[0], m[1], m[2]);
+    for (let c = findComplete(g); c >= 0; c = findComplete(g)) collect(g, c);
+    out.push(m);
+    const k = key();
+    if (seen.has(k)) {
+      const keep = seen.get(k);
+      out = out.slice(0, keep);
+      for (const [q, n] of seen) if (n > keep) seen.delete(q);
+    } else seen.set(k, out.length);
+  }
+  return out;
+}
+
+/**
+ * Tries up to `playouts` random games from any position, for at most `budget` milliseconds.
+ * Returns the winning move list, or null if none was found (which does not prove the position is lost).
+ */
+function solve(deal, { playouts = 40, maxSteps = 900, seed = 1, budget = Infinity } = {}) {
+  const rand = rng(seed), t0 = Date.now();
+  for (let n = 0; n < playouts && Date.now() - t0 <= budget; n++) {
     const path = playout(deal, rand, maxSteps);
-    if (path) return path;
+    if (path) return shorten(deal, path);
   }
   return null;
 }
 
-return { solve };
+return { shorten, solve };
 })();
 
 const __meta = (() => {
@@ -744,17 +876,23 @@ const M = __meta;
 
 const $ = s => document.querySelector(s);
 const board = $('#board');
+const COURT = {   // J: shield, Q: tiara, K: crown
+  11: '<path fill-rule="evenodd" d="M50 4C62 12 74 15 88 15V46C88 68 72 82 50 91 28 82 12 68 12 46V15C26 15 38 12 50 4ZM50 34 24 52V66L50 48 76 66V52Z"/>',
+  12: '<path d="M17 68Q15 46 10 36L31 50 38 26 50 46 62 26 69 50 90 36Q85 46 83 68Z"/><circle cx="10" cy="29" r="6"/><circle cx="38" cy="18" r="6"/><circle cx="62" cy="18" r="6"/><circle cx="90" cy="29" r="6"/><rect x="17" y="74" width="66" height="11" rx="5"/>',
+  13: '<path d="M18 68 9 26 33 45 50 18 67 45 91 26 82 68Z"/><path d="M46 2h8v6h6v7h-6v7h-8v-7h-6V8h6Z"/><rect x="16" y="74" width="68" height="12" rx="3"/>'
+};
 const RANKS = ['', 'A', '2', '3', '4', '5', '6', '7', '8', '9', '10', 'J', 'Q', 'K'];
 const SUITSETS = E.SUIT_SETS;
 const DIFF = { 1: '1 масть', 2: '2 масти', 4: '4 масти' };
-const SAVE_KEY = 'spider.game.v1', STATS_KEY = 'spider.stats.v1', SOUND_KEY = 'spider.sound', SKIN_KEY = 'spider.skin', PROFILE_KEY = 'spider.profile.v1';
+const SAVE_KEY = 'spider.game.v1', STATS_KEY = 'spider.stats.v1', SOUND_KEY = 'spider.sound', SKIN_KEY = 'spider.skin', PROFILE_KEY = 'spider.profile.v1', PARK_KEY = 'spider.parked.v1';
 
 let S = null;            // game state
 let history = [];        // snapshots for undo
 let els = [], pos = [];  // card elements and their placements, by id
 let colSlots = [], foundSlots = [], stockSlot = null;
 let G = { cw: 60, ch: 84, g: 6, ox: 0, colY: 100, H: 500 };
-let busy = false, drag = null, hintList = null, hintIdx = 0, hintTimer = 0, interacted = false;
+let plan = null;         // winning moves from the current position, when the solver knows them
+let busy = false, auto = false, drag = null, hintList = null, hintIdx = 0, hintTimer = 0, interacted = false;
 
 const store = {
   get(k) { try { return JSON.parse(localStorage.getItem(k)); } catch (e) { return null; } },
@@ -769,8 +907,8 @@ const dayKey = () => keyOf(new Date());
 function dailyStreak() {
   let n = 0;
   const d = new Date();
-  if (!stats.daily[keyOf(d)]) d.setDate(d.getDate() - 1);
-  while (stats.daily[keyOf(d)]) { n++; d.setDate(d.getDate() - 1); }
+  if (stats.daily[keyOf(d)] !== true) d.setDate(d.getDate() - 1);
+  while (stats.daily[keyOf(d)] === true) { n++; d.setDate(d.getDate() - 1); }
   return n;
 }
 const profile = M.normalize(store.get(PROFILE_KEY));
@@ -830,6 +968,7 @@ function flick(at, vol) {
 }
 const sfx = {
   move: () => { flick(0, .55); blip(170, .07, .05, 0, 100, 'sine'); },
+  join: n => blip(262 * Math.pow(2, [0, 2, 4, 7, 9, 12, 14, 16, 19, 21, 24, 26, 28][Math.min(12, n)] / 12), .2, .07, .05, 0, 'sine'),   // climbs a scale as the run grows
   undo: () => blip(250, .08, .07, 0, 390),
   err: () => blip(150, .13, .09, 0, 90, 'sine'),
   deal: n => { for (let i = 0; i < n; i++) flick(i * .06, .42); },
@@ -847,10 +986,40 @@ const canDrop = (c, i, t) => E.canDrop(S, c, i, t);
 const legalMoves = () => E.legalMoves(S);
 const findComplete = () => E.findComplete(S);
 function serialize() {
-  return { v: 1, suits: S.suits, seed: S.seed, solvable: S.solvable, daily: S.daily, journey: S.journey, hints: S.hints, undos: S.undos, snap: snap(), hist: history.slice(-250),
+  return { v: 1, ontime: S.ontime, suits: S.suits, seed: S.seed, solvable: S.solvable, daily: S.daily, journey: S.journey, hints: S.hints, undos: S.undos, snap: snap(), hist: history.slice(-250),
     initial: S.initial, moves: S.moves, time: S.time, started: S.started, won: S.won };
 }
 function save() { store.set(SAVE_KEY, serialize()); }
+
+/* One unfinished game is kept per mode, so opening the daily deal never costs you a journey level. */
+const kindOf = g => (g.journey ? 'journey' : g.daily ? 'daily' : 'free');
+const parked = store.get(PARK_KEY) || {};
+const saveParked = () => store.set(PARK_KEY, parked);
+function drop(g) { if (g && g.started && !g.won) { stats[g.suits].cur = 0; store.set(STATS_KEY, stats); } }
+function park() {
+  if (!S || !S.started || S.won) return;
+  parked[kindOf(S)] = { ...serialize(), hist: history.slice(-80) };
+  saveParked();
+}
+/* The unfinished game for a mode, whether it is on the table or set aside. */
+function unfinished(kind, id) {
+  const ok = g => g && g.started && !g.won && kindOf(g) === kind && (id === undefined || g[kind] === id);
+  return ok(S) ? 'table' : ok(parked[kind]) ? 'parked' : '';
+}
+function resumeGame(kind, id) {
+  const where = unfinished(kind, id);
+  if (!where) return false;
+  closeModals();
+  if (where === 'parked') {
+    const g = parked[kind];
+    clearHint(); stopFx(); park();
+    if (kindOf(S) !== kind) delete parked[kind];
+    if (!loadGame(g)) return false;
+    saveParked(); save();
+  }
+  showHome(false);
+  return true;
+}
 
 /* ---------- elements ---------- */
 function buildBoard() {
@@ -863,34 +1032,52 @@ function buildBoard() {
   for (let id = 0; id < 104; id++) {
     const s = suitOf(id), r = rankOf(id), R = RANKS[r], court = r > 10;
     const el = document.createElement('div');
-    el.className = 'card' + (s === 1 || s === 3 ? ' red' : '') + (r === 1 ? ' ace' : '');
+    el.className = 'card' + (s === 1 || s === 3 ? ' red' : '') + (r === 1 ? ' ace' : '') + ' s' + s;
     el.dataset.id = id;
     const use = `<use href="#su${s}"/>`;
     const idx = cls => `<span class="idx${cls}">${R}<svg viewBox="0 0 100 100">${use}</svg></span>`;
     const mid = court
-      ? `<span class="medal"><svg class="mp a" viewBox="0 0 100 100">${use}</svg><b>${R}</b><svg class="mp b" viewBox="0 0 100 100">${use}</svg></span>`
+      ? `<span class="medal"><svg viewBox="0 0 100 92">${COURT[r]}</svg></span>`
       : `<svg class="pip" viewBox="0 0 100 100">${use}</svg>`;
     el.innerHTML = `<div class="flip"><div class="face">${idx('')}${mid}${idx(' br')}</div><div class="back"></div></div>`;
     board.appendChild(el);
     els.push(el); pos.push({});
   }
 }
+/* Two arrangements. Normally the foundations and the stock sit above the columns; on a phone held sideways,
+   where height is scarce, they move to the left and right of them. Narrow boards get taller cards and wider
+   strips so that ranks stay readable. */
 function geometry() {
   const W = board.clientWidth || 800, H = board.clientHeight || 500;
   lastW = board.clientWidth; lastH = board.clientHeight;
+  const side = H < 400 && W > H * 1.5, n = side ? 12 : 10;
   const g = Math.min(14, Math.max(3, W * .012));
-  const cw = Math.max(20, Math.min((W - 9 * g) / 10, 124, H / 5.2));
-  const ch = cw * 1.4;
-  G = { W, H, g, cw, ch, ox: (W - (10 * cw + 9 * g)) / 2, colY: ch + Math.max(10, cw * .2) };
+  const cw = Math.max(20, Math.min((W - (n - 1) * g) / n, 124, side ? H / 4 : H / 5.2));
+  const small = cw < 56, ch = Math.round(cw * (small && !side ? 1.5 : 1.4));
+  const left = (W - (n * cw + (n - 1) * g)) / 2, ox = side ? left + cw + g : left;
+  G = { W, H, g, cw, ch, ox, side, small, colY: side ? 0 : ch + Math.max(10, cw * .2),
+    found: f => (side ? [left, f * ch * .3] : [ox + f * cw * .5, 0]),
+    stock: j => (side ? [left + 11 * (cw + g), j * ch * .22] : [ox + 9 * (cw + g) - j * cw * .16, 0]) };
   board.style.fontSize = cw + 'px';
-  board.classList.toggle('rich', cw >= 56);
+  board.style.setProperty('--ch', ch + 'px');
+  board.classList.toggle('rich', !small);
   const put = (el, x, y) => { el.style.transform = `translate3d(${x}px,${y}px,0)`; };
-  foundSlots.forEach((el, f) => put(el, G.ox + f * cw * .5, 0));
-  put(stockSlot, G.ox + 9 * (cw + g), 0);
+  foundSlots.forEach((el, f) => put(el, ...G.found(f)));
+  put(stockSlot, ...G.stock(0));
   colSlots.forEach((el, c) => put(el, G.ox + c * (cw + g), G.colY));
 }
+/* Strip heights for one column: face-down cards give way first, face-up ones only when that is not enough. */
+function strips(col) {
+  const { ch, cw, colY, H, small } = G;
+  let up = 0, dn = 0;
+  for (let i = 0; i < col.length - 1; i++) col[i].up ? up++ : dn++;
+  const avail = H - colY - ch - 2, U = small ? cw * .62 : ch * .27, D = ch * .12;
+  if (up * U + dn * D <= avail) return [U, D];
+  const d = dn ? Math.max(ch * .05, Math.min(D, (avail - up * U) / dn)) : D;
+  return [up ? Math.max(4, Math.min(U, (avail - dn * d) / up)) : U, d];
+}
 function layout(delay) {
-  const { cw, ch, g, ox, colY, H } = G;
+  const { cw, g, ox, colY } = G;
   const place = (id, x, y, z, up, where, c, i) => {
     const el = els[id], p = pos[id], d = delay ? (delay(id) || 0) : 0;
     el.style.setProperty('--d', d + 'ms');
@@ -905,19 +1092,18 @@ function layout(delay) {
       el._tt = setTimeout(() => el.classList.remove('turn'), d + 320);
     }
     el.classList.toggle('up', up);
+    // cards buried in a pile cast no shadow, otherwise fifty of them add up to a black rim
+    el.classList.toggle('deep', where === 'stock' ? S.stock.indexOf(id) % 10 !== 9 : where === 'found' && rankOf(id) !== 13);
     pos[id] = { x, y, z, where, c, i };
   };
-  S.stock.forEach((id, j) => place(id, ox + 9 * (cw + g) - Math.floor(j / 10) * cw * .16, 0, j + 1, false, 'stock'));
-  S.found.forEach((run, f) => run.forEach(id => place(id, ox + f * cw * .5, 0, 100 + f * 14 + rankOf(id), true, 'found')));
+  S.stock.forEach((id, j) => place(id, ...G.stock(Math.floor(j / 10)), j + 1, false, 'stock'));
+  S.found.forEach((run, f) => run.forEach(id => place(id, ...G.found(f), 100 + f * 14 + rankOf(id), true, 'found')));
   S.cols.forEach((col, c) => {
-    const dn = ch * .11, upO = ch * .27;
-    let need = 0;
-    for (let i = 0; i < col.length - 1; i++) need += col[i].up ? upO : dn;
-    const avail = H - colY - ch, f = need > avail && need > 0 ? Math.max(avail / need, .38) : 1;
+    const [upO, dnO] = strips(col);
     let y = colY;
     col.forEach((k, i) => {
       place(k.id, ox + c * (cw + g), y, 10 + i, k.up, 'col', c, i);
-      y += (k.up ? upO : dn) * f;
+      y += k.up ? upO : dnO;
     });
   });
 }
@@ -956,6 +1142,16 @@ function toast(msg) {
 function shake(ids) {
   ids.forEach(id => { const el = els[id]; el.classList.remove('shake'); void el.offsetWidth; el.classList.add('shake'); });
 }
+/* Marks the plan as one move further along, or drops it when the player went another way. */
+function follow(move) {
+  const p = plan && plan[0];
+  plan = p && (move === 'deal' ? p === 'deal' : p[0] === move[0] && p[1] === move[1] && p[2] === move[2]) ? plan.slice(1) : null;
+}
+const tries = { 1: 60, 2: 200, 4: 60 };
+function findPlan(budget = 220) {
+  if (!plan) plan = solve(S, { playouts: tries[S.suits] * 3, seed: S.moves + 1, budget });
+  return plan;
+}
 function clearHint() {
   clearTimeout(hintTimer);
   board.querySelectorAll('.hint-src,.hint-dst').forEach(e => e.classList.remove('hint-src', 'hint-dst'));
@@ -971,38 +1167,42 @@ function settle() {
   if (c < 0) {
     busy = false; save(); hud();
     if (S.found.length === 8) win();
-    else if (!S.stock.length && !legalMoves().length) toast('Ходов не осталось. Отмените ход или начните расклад заново.');
+    else if (!S.stock.length && !legalMoves().length) openStuck(true);
+    else offerAuto();
     return;
   }
   busy = true;
   S.cols[c].slice(-13).forEach(k => els[k.id].classList.add('gold'));
+  const quick = auto ? .45 : 1;
   setTimeout(() => {
     if (findComplete() !== c) { board.querySelectorAll('.gold').forEach(e => e.classList.remove('gold')); settle(); return; }
     const ids = E.collect(S, c);
     emit({ type: 'run' }); buzz([12, 40, 12]);
-    const order = new Map(ids.map((id, n) => [id, (12 - n) * 45]));
+    const order = new Map(ids.map((id, n) => [id, (12 - n) * 45 * quick]));
     layout(id => order.get(id));
     sfx.complete(); hud();
     const f = S.found.length - 1;
-    setTimeout(() => { ids.forEach(id => els[id].classList.remove('gold')); popScore(f); }, 12 * 45 + 240);
-    setTimeout(settle, 12 * 45 + 340);
-  }, 430);
+    setTimeout(() => { ids.forEach(id => els[id].classList.remove('gold')); popScore(f); }, 12 * 45 * quick + 240);
+    setTimeout(settle, 12 * 45 * quick + 340);
+  }, 430 * quick);
 }
 function popScore(f) {
-  const x = G.ox + f * G.cw * .5 + G.cw / 2, y = G.ch * .45, p = document.createElement('div');
+  const [fx, fy] = G.found(f), x = fx + G.cw / 2, y = fy + G.ch * .45, p = document.createElement('div');
   p.className = 'pop'; p.textContent = '+100';
   p.style.left = x + 'px'; p.style.top = y + 'px';
   board.appendChild(p);
   setTimeout(() => p.remove(), 1300);
   const r = board.getBoundingClientRect();
-  burst(r.left + x, r.top + G.ch / 2, 46);
+  burst(r.left + x, r.top + fy + G.ch / 2, 46);
 }
 function doMove(c, i, t) {
   if (busy || !canDrop(c, i, t)) return;
-  history.push(snap());
+  history.push(snap()); follow([c, i, t]);
   const hidden = i > 0 && !S.cols[c][i - 1].up;
   const run = E.applyMove(S, c, i, t);
   step(); layout(); sfx.move(); buzz(8); hud();
+  const tc = S.cols[t], at = tc.length - run.length, top = movableStart(tc);
+  if (top < at) sfx.join(tc.length - top - 1);   // the run joined its own suit
   emit({ type: 'move' });
   if (hidden) emit({ type: 'reveal' });
   run.forEach(k => { const el = els[k.id]; el.classList.remove('land'); void el.offsetWidth; el.classList.add('land'); });
@@ -1015,7 +1215,7 @@ function deal() {
   if (!E.canDeal(S)) {
     toast('Сначала заполните пустые столбцы.'); sfx.err(); shake(S.stock.slice(-10)); return;
   }
-  history.push(snap());
+  history.push(snap()); follow('deal');
   const dealt = E.dealRow(S), n = dealt.length, d = new Map(dealt.map((id, c) => [id, c * 60]));
   step(); busy = true; emit({ type: 'move' });
   layout(id => d.get(id));
@@ -1026,14 +1226,14 @@ function undo() {
   if (busy || S.won || !history.length) return;
   clearHint();
   restore(history.pop());
-  S.moves++; S.undos++; hintList = null;
-  layout(); sfx.undo(); hud(); save();
+  S.moves++; S.undos++; hintList = null; plan = null;
+  layout(); sfx.undo(); hud(); save(); offerAuto();
 }
+/* Tap: the best move for the tapped card. If that card has none, the nearest card of the same run that has. */
 function autoMove(c, i) {
-  const list = legalMoves().filter(m => m.c === c && m.i === i).sort((a, b) => b.s - a.s);
-  const ids = S.cols[c].slice(i).map(k => k.id);
-  if (!list.length) { shake(ids); sfx.err(); return; }
-  doMove(c, i, list[0].t);
+  const all = legalMoves().filter(m => m.c === c).sort((a, b) => Math.abs(a.i - i) - Math.abs(b.i - i) || b.s - a.s);
+  if (!all.length) { shake(S.cols[c].slice(i).map(k => k.id)); sfx.err(); return; }
+  doMove(c, all[0].i, all[0].t);
 }
 function showHint(m) {
   S.cols[m.c].slice(m.i).forEach(k => els[k.id].classList.add('hint-src'));
@@ -1044,10 +1244,17 @@ function showHint(m) {
 function hint() {
   if (busy || S.won) return;
   clearHint();
+  const best = findPlan();
+  if (best && best.length) {   // a move from a line that is known to win
+    sfx.hint(); S.hints++; bob();
+    if (best[0] !== 'deal') { const [c, i, t] = best[0]; showHint({ c, i, t }); return; }
+    S.stock.slice(-10).forEach(id => els[id].classList.add('hint-src'));
+    hintTimer = setTimeout(clearHint, 1900);
+    toast('Пора раздать карты из колоды.');
+    return;
+  }
   if (!hintList) { hintList = legalMoves().filter(m => m.s > 0).sort((a, b) => b.s - a.s); hintIdx = 0; }
-  sfx.hint(); S.hints++;
-  const sp = $('#spider'); sp.classList.remove('bob'); void sp.getBoundingClientRect(); sp.classList.add('bob');
-  setTimeout(() => sp.classList.remove('bob'), 720);
+  sfx.hint(); S.hints++; bob();
   if (hintList.length) { showHint(hintList[hintIdx++ % hintList.length]); return; }
   if (S.stock.length) {
     S.stock.slice(-10).forEach(id => els[id].classList.add('hint-src'));
@@ -1055,16 +1262,86 @@ function hint() {
     toast(S.cols.some(c => !c.length) ? 'Займите пустой столбец и раздайте карты.' : 'Полезных ходов нет — раздайте карты из колоды.');
     return;
   }
-  const any = legalMoves().sort((a, b) => b.s - a.s);
-  if (any.length) showHint(any[0]);
-  else toast('Ходов не осталось. Отмените ход или начните расклад заново.');
+  openStuck(!legalMoves().length);
 }
+function bob() {
+  const sp = $('#spider'); sp.classList.remove('bob'); void sp.getBoundingClientRect(); sp.classList.add('bob');
+  setTimeout(() => sp.classList.remove('bob'), 720);
+}
+
+/* ---------- finishing, and getting out of a dead end ---------- */
+/* Once every card is face up and the stock is gone the rest is routine: offer to play it out. */
+let offerTimer = 0;
+function offerAuto() {
+  clearTimeout(offerTimer);
+  $('#btnAuto').hidden = true;
+  if (S.won || auto || S.stock.length || S.cols.some(c => c.some(k => !k.up))) return;
+  offerTimer = setTimeout(() => { if (!busy && !drag && !S.won && !auto && findPlan(90)) $('#btnAuto').hidden = false; }, 350);
+}
+async function finish() {
+  if (busy || auto || !findPlan()) return;
+  const game = S;
+  auto = true; $('#btnAuto').hidden = true; clearHint();
+  while (auto && S === game && !S.won && plan && plan.length) {
+    if (busy) { await pause(40); continue; }
+    const m = plan[0];
+    if (m === 'deal') deal(); else doMove(...m);
+    await pause(calm() ? 30 : 150);
+  }
+  auto = false;
+  if (S === game && !S.won) offerAuto();
+}
+/* Looks back through the game for the latest position the solver can still win. */
+let looking = false;
+async function rescue() {
+  if (busy || looking) return;
+  looking = true;
+  const game = S, before = history.length, t0 = performance.now();
+  $('#stuckT').textContent = 'Ищу выход…'; $('#stuckP').textContent = 'Просматриваю сделанные ходы.';
+  $('#btnRescue').disabled = true;
+  const at = sn => E.restore({ suits: S.suits, seed: S.seed, moves: 0 }, sn);
+  let hit = -1, path = null, gap = 1;
+  for (let n = before; n >= 0 && performance.now() - t0 < 6000; n -= gap, gap = Math.min(6, gap + 1)) {
+    await pause(0);
+    path = solve(at(n === before ? snap() : history[n]), { playouts: tries[S.suits], seed: n + 7, budget: 160 });
+    if (path) { hit = n; break; }
+  }
+  if (!path && S.solvable && S.initial) { path = solve(at(S.initial), { playouts: 400, seed: S.seed, budget: 1500 }); if (path) hit = -2; }
+  looking = false; $('#btnRescue').disabled = false;
+  if (S !== game || history.length !== before) return;
+  if (!path) {
+    $('#stuckT').textContent = 'Выход не нашёлся';
+    $('#stuckP').textContent = S.suits === 4 ? 'На четырёх мастях я не умею проверять расклады до конца. Отмените несколько ходов или начните заново.' : 'Проверил сделанные ходы и не нашёл победы. Попробуйте начать расклад заново.';
+    $('#btnRescue').hidden = true;
+    return;
+  }
+  closeModals(); clearHint();
+  if (hit === before) { plan = path; toast('Отсюда ещё можно выиграть. Подсказка покажет путь.'); return; }
+  const back = hit < 0 ? before : before - hit;
+  restore(hit < 0 ? S.initial : history[hit]);
+  history = hit < 0 ? [] : history.slice(0, hit);
+  S.moves++; S.undos += back; hintList = null; plan = path;
+  layout(); sfx.undo(); hud(); save();
+  toast(`Ходов назад: ${back}. Отсюда партия сходится.`);
+}
+function openStuck(dead) {
+  $('#stuckT').textContent = dead ? 'Ходов не осталось' : 'Похоже на тупик';
+  $('#stuckP').textContent = 'Могу вернуть партию к последнему месту, откуда ещё можно выиграть.';
+  $('#btnRescue').hidden = false; $('#btnRescue').disabled = false;
+  $('#btnStuckUndo').disabled = !history.length;
+  $('#dlgStuck').hidden = false;
+}
+$('#btnAuto').onclick = finish;
+$('#btnRescue').onclick = rescue;
+$('#btnStuckUndo').onclick = () => { closeModals(); undo(); };
+$('#btnStuckRestart').onclick = restart;
+
 function restart() {
   if (busy || !S.initial) return;
   clearHint(); closeModals(); stopFx();
   restore(S.initial);
-  history = []; S.moves = 0; S.time = 0; S.won = false; S.hints = 0; S.undos = 0; hintList = null;
-  layout(); hud(); save();
+  history = []; S.moves = 0; S.time = 0; S.won = false; S.hints = 0; S.undos = 0; hintList = null; plan = null; auto = false;
+  layout(); hud(); save(); offerAuto();
   toast('Расклад начат заново.');
 }
 const pause = ms => new Promise(r => setTimeout(r, ms));
@@ -1073,8 +1350,8 @@ let searching = false;
    keeps drawing numbers until the solver wins one. */
 async function startNew(suits, seed, mode = {}) {
   if (searching) return;
-  closeModals(); showHome(false);
-  const fixed = mode.daily ? +dayKey().replace(/-/g, '') * 16 : mode.journey ? M.journeySeedBase(mode.journey) : 0;
+  closeModals(); showHome(false); auto = false;
+  const fixed = mode.daily ? +mode.daily.replace(/-/g, '') * 16 : mode.journey ? M.journeySeedBase(mode.journey) : 0;
   let solvable = false;
   if (suits < 4 && (fixed || (!seed && solvOn))) {
     searching = true;
@@ -1090,40 +1367,46 @@ async function startNew(suits, seed, mode = {}) {
     searching = false;
     if (!solvable) seed = fixed || 0;
   }
-  newGame(suits, seed, { solvable, daily: mode.daily ? dayKey() : '', journey: mode.journey || 0 });
+  newGame(suits, seed, { solvable, daily: mode.daily || '', ontime: mode.daily === dayKey(), journey: mode.journey || 0 });
   if (mode.journey) toast(`Путь · уровень ${mode.journey}`);
-  else if (mode.daily) toast('Расклад дня: один и тот же у всех игроков.');
+  else if (mode.daily) toast('Расклад дня: один и тот же у всех.');
   else if (solvable) toast('Этот расклад точно сходится.');
+  if (!profile.seenHelp && !profile.c.wins) openHelp();
 }
 function newGame(suits, seed, extra) {
   closeModals(); clearHint(); stopFx();
-  if (S && S.started && !S.won) { stats[S.suits].cur = 0; store.set(STATS_KEY, stats); }
+  // the game on the table is set aside when the new one is of another mode, and given up when it is the same
+  const kind = extra && extra.journey ? 'journey' : extra && extra.daily ? 'daily' : 'free';
+  if (S && S.started && !S.won) { if (kindOf(S) === kind) drop(S); else park(); }
+  if (parked[kind]) { drop(parked[kind]); delete parked[kind]; saveParked(); }
   seed = seed > 0 ? seed : 1 + Math.floor(Math.random() * 999999);
   S = Object.assign(E.newDeal(suits, seed), { time: 0, started: false, won: false, solvable: false, daily: '', journey: 0, hints: 0, undos: 0 }, extra);
   S.initial = snap();
-  history = []; hintList = null; lastScore = null;
+  history = []; hintList = null; plan = null; lastScore = null;
+  $('#btnAuto').hidden = true;
   buildBoard(); geometry();
   // start every card on the stock pile, then deal row by row
   board.classList.add('noanim');
-  const sx = G.ox + 9 * (G.cw + G.g);
-  els.forEach((el, id) => { el.style.transform = `translate3d(${sx}px,0,0)`; pos[id] = { x: sx, y: 0 }; });
+  const [sx, sy] = G.stock(0);
+  els.forEach((el, id) => { el.style.transform = `translate3d(${sx}px,${sy}px,0)`; pos[id] = { x: sx, y: sy }; });
   void board.offsetWidth;
   board.classList.remove('noanim');
   const d = new Map();
-  S.cols.forEach((col, c) => col.forEach((k, i) => d.set(k.id, (i * 10 + c) * 17)));
+  S.cols.forEach((col, c) => col.forEach((k, i) => d.set(k.id, (i * 10 + c) * 13)));
   busy = true;
   layout(id => d.get(id));
   sfx.deal(8); hud(); save();
-  setTimeout(() => { busy = false; }, 54 * 17 + 350);
+  setTimeout(() => { busy = false; }, 54 * 13 + 350);
 }
 function loadGame(d) {
   if (!d || d.v !== 1 || !d.snap || !SUITSETS[d.suits]) return false;
   try {
-    S = { suits: d.suits, seed: d.seed || 0, solvable: !!d.solvable, daily: d.daily || '', journey: d.journey | 0, hints: d.hints | 0, undos: d.undos | 0, moves: d.moves | 0, time: d.time | 0, started: !!d.started, won: !!d.won, initial: d.initial };
+    S = { suits: d.suits, seed: d.seed || 0, solvable: !!d.solvable, daily: d.daily || '', ontime: !!d.ontime, journey: d.journey | 0, hints: d.hints | 0, undos: d.undos | 0, moves: d.moves | 0, time: d.time | 0, started: !!d.started, won: !!d.won, initial: d.initial };
     restore(d.snap);
     if (S.cols.length !== 10) return false;
     history = Array.isArray(d.hist) ? d.hist : [];
-    buildBoard(); relayoutNow(); hud();
+    plan = null; hintList = null; lastScore = null; auto = false;
+    buildBoard(); relayoutNow(); hud(); offerAuto();
     return true;
   } catch (e) { return false; }
 }
@@ -1134,11 +1417,13 @@ function win() {
   st.w++; st.best = Math.max(st.best, sc);
   st.cur++; st.max = Math.max(st.max, st.cur);
   st.minMoves = st.minMoves ? Math.min(st.minMoves, S.moves) : S.moves;
-  if (S.daily) stats.daily[S.daily] = true;
+  const freshDaily = !!S.daily && !stats.daily[S.daily] && (S.ontime || S.daily === dayKey());   // the bonus is paid once
+  if (S.daily && stats.daily[S.daily] !== true) stats.daily[S.daily] = freshDaily || 'late';
+  $('#btnAuto').hidden = true;
   st.time = st.time ? Math.min(st.time, S.time) : S.time;
   store.set(STATS_KEY, stats); save(); hud();
   const lvBefore = M.levelOf(profile.xp);
-  const r = emit({ type: 'win', suits: S.suits, time: S.time, hints: S.hints, undos: S.undos, daily: !!S.daily, dailyStreak: dailyStreak(), journey: S.journey });
+  const r = emit({ type: 'win', suits: S.suits, time: S.time, hints: S.hints, undos: S.undos, daily: freshDaily, dailyStreak: dailyStreak(), journey: S.journey });
   const lv = M.levelOf(profile.xp);
   $('#dlgWinT').textContent = S.journey ? `Уровень ${S.journey} пройден!` : S.daily ? 'Расклад дня собран!' : 'Пасьянс сошёлся!';
   $('#wStars').hidden = !S.journey;
@@ -1173,23 +1458,24 @@ function closeModals() { document.querySelectorAll('.modal').forEach(m => { m.hi
 function openNew() {
   $('#dlgWin').hidden = true;
   const names = { 1: 'Одна масть', 2: 'Две масти', 4: 'Четыре масти' }, lvl = { 1: 'Лёгкая', 2: 'Средняя', 4: 'Сложная' };
+  $('#btnFreeResume').hidden = unfinished('free') !== 'parked';
   $('#opts').innerHTML = [1, 2, 4].map(n => {
     const st = stats[n];
     const icons = SUITSETS[n].map(s => `<svg viewBox="0 0 100 100" style="fill:var(--${s % 2 ? 'red' : 'ink'})"><use href="#su${s}"/></svg>`).join('');
     const line = st.p ? `побед ${st.w} из ${st.p} (${Math.round(st.w / st.p * 100)}%)` + (st.best ? ` · рекорд ${st.best} · ${fmt(st.time)}` : '') + (st.max > 1 ? ` · серия ${st.max}` : '') : 'ещё не играли';
     return `<button class="opt" data-suits="${n}" id="opt${n}"><span class="suits">${icons}</span><strong>${names[n]}</strong><em>${lvl[n]} · ${line}</em></button>`;
-  }).join('') + `<button class="opt" id="optDaily"><span class="suits"><svg viewBox="0 0 100 100" style="fill:var(--accent)"><use href="#su0"/></svg><svg viewBox="0 0 100 100" style="fill:var(--accent)"><use href="#su1"/></svg></span><strong>Расклад дня</strong><em>${stats.daily[dayKey()] ? 'Сегодня уже собран' : 'Две масти · один на всех, точно сходится'}${dailyStreak() ? ' · дней подряд: ' + dailyStreak() : ''}</em></button>`;
+  }).join('');
   $('#chkSolv').checked = solvOn;
   $('#seedIn').value = '';
   $('#dlgNew').hidden = false;
   $('#opt' + (S ? S.suits : 1)).focus();
 }
 $('#opts').addEventListener('click', e => { const b = e.target.closest('.opt'); if (!b) return;
-  if (b.id === 'optDaily') startNew(2, 0, { daily: true });
-  else startNew(+b.dataset.suits, parseInt($('#seedIn').value, 10) % 1000000 || 0);
+  startNew(+b.dataset.suits, parseInt($('#seedIn').value, 10) % 1000000 || 0);
 });
 $('#chkSolv').onchange = e => { solvOn = e.target.checked; store.set('spider.solv', solvOn); };
 $('#btnCloseNew').onclick = closeModals;
+$('#btnFreeResume').onclick = () => resumeGame('free');
 $('#btnWinClose').onclick = () => { closeModals(); showHome(true); };
 $('#btnWinNew').onclick = () => {
   if (S.journey) startNew(M.journeySuits(profile.journey.level), 0, { journey: profile.journey.level });
@@ -1200,6 +1486,18 @@ $('#btnUndo').onclick = undo;
 $('#btnHint').onclick = hint;
 $('#btnDeal').onclick = deal;
 $('#btnRestart').onclick = restart;
+$('#btnMenu').onclick = () => {
+  if (busy || drag) return;
+  auto = false;
+  $('#menuInfo').textContent = $('#diffTag').textContent;
+  $('#btnRestart').disabled = !S.moves && !history.length;
+  $('#btnCheck').disabled = S.won;
+  $('#dlgMenu').hidden = false;
+};
+$('#btnCheck').onclick = () => { closeModals(); openStuck(false); rescue(); };
+$('#btnHelp').onclick = () => { closeModals(); openHelp(); };
+$('#chkFour').checked = !!profile.four;
+$('#chkFour').onchange = e => { profile.four = e.target.checked; saveProfile(); applyLook(); };
 const bs = $('#btnSound');
 bs.setAttribute('aria-pressed', soundOn);
 bs.onclick = () => { soundOn = !soundOn; bs.setAttribute('aria-pressed', soundOn); store.set(SOUND_KEY, soundOn); interacted = true; sfx.move(); };
@@ -1208,6 +1506,7 @@ bs.onclick = () => { soundOn = !soundOn; bs.setAttribute('aria-pressed', soundOn
 function applyLook() {
   const back = M.BACKS.find(b => b.id === profile.back) || M.BACKS[0];
   document.documentElement.dataset.skin = profile.table;
+  document.documentElement.classList.toggle('four', !!profile.four);
   document.documentElement.style.setProperty('--back', back.a);
   document.documentElement.style.setProperty('--back-deep', back.b);
 }
@@ -1230,15 +1529,36 @@ function openAch() {
   $('#achList').innerHTML = M.ACHIEVEMENTS.map(a => `<li class="${profile.ach[a.id] ? 'on' : ''}"><i>${profile.ach[a.id] ? '★' : '☆'}</i><div><strong>${a.name}</strong><span>${a.text}</span></div></li>`).join('');
   $('#dlgAch').hidden = false;
 }
-$('#btnSkin').onclick = openCollection;
+$('#btnSkin').onclick = () => { closeModals(); openCollection(); };
+const mini = (r, s, cls = '') => `<b class="mini s${s} ${cls}">${r}<svg viewBox="0 0 100 100"><use href="#su${s}"/></svg></b>`;
+function openHelp() {
+  profile.seenHelp = true; saveProfile();
+  const rules = [
+    [mini('8', 0) + mini('7', 1), 'Кладите карту на другую, старше на одну. Масть не важна.'],
+    [mini('8', 0) + mini('7', 0) + mini('6', 0), 'Переносить стопкой можно только карты одной масти подряд.'],
+    [mini('K', 0) + mini('Q', 0) + mini('…', 0, 'gap') + mini('A', 0), 'Ряд от короля до туза одной масти уходит со стола. Нужно собрать восемь.'],
+    ['<b class="mini hole"></b>' + mini('5', 1), 'В пустой столбец ложится что угодно. Он нужен, чтобы разбирать завалы.'],
+    ['<b class="mini bk"></b><b class="mini bk"></b>', 'Нет хороших ходов — раздайте ещё ряд. Пустых столбцов при этом быть не должно.']
+  ];
+  $('#helpList').innerHTML = rules.map(([pic, t]) => `<li><span class="pics" aria-hidden="true">${pic}</span><p>${t}</p></li>`).join('');
+  $('#dlgHelp').hidden = false;
+}
+function openStats() {
+  const names = { 1: '1 масть', 2: '2 масти', 4: '4 масти' };
+  const rows = [['Партий', st => st.p], ['Побед', st => st.w], ['Доля побед', st => (st.p ? Math.round(st.w / st.p * 100) + '%' : '—')], ['Рекорд', st => st.best || '—'],
+    ['Лучшее время', st => (st.time ? fmt(st.time) : '—')], ['Меньше всего ходов', st => st.minMoves || '—'], ['Лучшая серия', st => st.max]];
+  $('#statTable').innerHTML = `<tr><th></th>${[1, 2, 4].map(n => `<th scope="col">${names[n]}</th>`).join('')}</tr>` +
+    rows.map(([t, f]) => `<tr><th scope="row">${t}</th>${[1, 2, 4].map(n => `<td>${f(stats[n])}</td>`).join('')}</tr>`).join('');
+  $('#dlgStats').hidden = false;
+}
 document.querySelectorAll('[data-close]').forEach(b => { b.onclick = closeModals; });
 
 /* ---------- home screen ---------- */
 const modeName = () => (S.journey ? `Путь · уровень ${S.journey}` : S.daily ? 'Расклад дня' : 'Свободная игра');
 function showHome(on) {
   const h = $('#home');
-  if (on) renderHome();
   h.hidden = !on;
+  if (on) renderHome();
   if (on) h.scrollTop = 0;
 }
 function renderHome() {
@@ -1249,13 +1569,22 @@ function renderHome() {
   const week = ['Пн', 'Вт', 'Ср', 'Чт', 'Пт', 'Сб', 'Вс'].map((nm, i) => {
     const d = new Date(now); d.setDate(now.getDate() - dow + i);
     const done = stats.daily[keyOf(d)];
-    return `<div class="day${done ? ' done' : ''}${i === dow ? ' today' : ''}"><span>${nm}</span><i>${done ? '✓' : d.getDate()}</i></div>`;
+    return `<button class="day${done ? ' done' : ''}${i === dow ? ' today' : ''}" data-act="daily" data-day="${keyOf(d)}" ${i > dow ? 'disabled' : ''} aria-label="Расклад за ${nm}, ${d.getDate()}${done ? ', собран' : ''}"><span>${nm}</span><i>${done ? '✓' : d.getDate()}</i></button>`;
   }).join('');
-  const first = Math.max(1, jl - 2);
-  const path = Array.from({ length: 5 }, (_, k) => first + k).map(n => {
-    const s = profile.journey.stars[n] || 0;
-    return `<div class="node${n < jl ? ' done' : n === jl ? ' cur' : ''}"><b>${n}</b><span>${n < jl ? '★'.repeat(s) + '☆'.repeat(3 - s) : n === jl ? 'сейчас' : ''}</span></div>`;
-  }).join('');
+  const first = Math.max(1, jl - 40), count = jl + 5 - first, STEP = 66, yOf = k => (k % 2 ? 58 : 38), xOf = k => STEP * (k + .5);
+  // the journey is a thread of web: two strands sagging between the nodes, tied together
+  let web = '';
+  for (let k = 0; k < count - 1; k++) {
+    const x = xOf(k), x2 = xOf(k + 1), mx = (x + x2) / 2, my = (yOf(k) + yOf(k + 1)) / 2;
+    web += `M${x} ${yOf(k)}Q${mx} ${my + 14} ${x2} ${yOf(k + 1)}M${x} ${yOf(k)}Q${mx} ${my - 22} ${x2} ${yOf(k + 1)}M${mx} ${my - 11}V${my + 7}M${mx - 13} ${my - 8 - (k % 2 ? -5 : 5)}V${my + 5 - (k % 2 ? -4 : 4)}M${mx + 13} ${my - 8 + (k % 2 ? -5 : 5)}V${my + 5 + (k % 2 ? -4 : 4)}`;
+  }
+  const path = `<div class="path" id="path"><div style="width:${count * STEP}px"><svg class="strands" width="${count * STEP}" height="100" aria-hidden="true"><path d="${web}"/></svg>` +
+    Array.from({ length: count }, (_, k) => first + k).map((n, k) => {
+      const st = profile.journey.stars[n] || 0, cls = n < jl ? ' done' : n === jl ? ' cur' : '';
+      return `<button class="node${cls}" style="left:${xOf(k)}px;top:${yOf(k)}px" data-act="journey" data-n="${n}" ${n > jl ? 'disabled' : ''} aria-label="Уровень ${n}${n < jl ? ', звёзд: ' + st : ''}"><b>${n}</b>` +
+        (n < jl ? `<span>${'★'.repeat(st)}<u>${'★'.repeat(3 - st)}</u></span>` : n === jl ? '<svg class="guide" viewBox="0 0 40 60" aria-hidden="true"><use href="#spiderling"/></svg>' : '') + '</button>';
+    }).join('') + '</div></div>';
+  const jGo = unfinished('journey', jl), dGo = unfinished('daily', today), away = unfinished('free') === 'parked';
   const got = Object.keys(profile.ach).length, streak = dailyStreak();
   $('#homeBody').innerHTML = `
     <header class="home-top">
@@ -1267,24 +1596,27 @@ function renderHome() {
     ${S && S.started && !S.won ? `<button class="panel resume" data-act="resume"><div><strong>Продолжить партию</strong><span>${modeName()} · ходов: ${S.moves} · ${fmt(S.time)}</span></div><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>` : ''}
     <section class="panel hero">
       <div class="panel-head"><h2>Путь</h2><span>★ ${stars}</span></div>
-      <div class="path">${path}</div>
+      ${path}
       <p>Уровень ${jl}: ${M.journeySuits(jl) === 1 ? 'одна масть' : 'две масти'}. Каждый расклад точно сходится.</p>
-      <button class="accent big" data-act="journey">Играть уровень ${jl}</button>
+      <button class="accent big" data-act="journey">${jGo ? 'Продолжить' : 'Играть'} уровень ${jl}</button>
     </section>
     <section class="panel">
       <div class="panel-head"><h2>Расклад дня</h2><span>${streak ? 'Дней подряд: ' + streak : 'Один на всех'}</span></div>
       <div class="week">${week}</div>
-      <button class="big" data-act="daily">${stats.daily[today] ? 'Сегодня собран · сыграть ещё раз' : 'Играть · +' + (M.XP.win[2] + M.XP.daily) + ' XP'}</button>
+      <button class="big" data-act="daily">${dGo ? 'Продолжить' : stats.daily[today] ? 'Собран · сыграть ещё раз' : 'Играть · +' + (M.XP.win[2] + M.XP.daily) + ' XP'}</button>
     </section>
     <section class="panel">
       <div class="panel-head"><h2>Цели дня</h2><span>+${M.XP.goal} XP за каждую</span></div>
       <ul class="goals">${goals.map(g => `<li class="${g.got >= g.need ? 'done' : ''}"><div><span>${g.text}</span><b>${g.got >= g.need ? '✓' : g.got + ' / ' + g.need}</b></div><div class="xp"><i style="width:${g.got / g.need * 100}%"></i></div></li>`).join('')}</ul>
     </section>
     <div class="tiles">
-      <button data-act="free"><strong>Свободная игра</strong><span>1, 2 или 4 масти</span></button>
+      <button data-act="free"><strong>Свободная игра</strong><span>${away ? 'Есть начатая партия' : '1, 2 или 4 масти'}</span></button>
       <button data-act="collection"><strong>Коллекция</strong><span>Столы и рубашки</span></button>
       <button data-act="ach"><strong>Награды</strong><span>${got} из ${M.ACHIEVEMENTS.length}</span></button>
+      <button data-act="stats"><strong>Статистика</strong><span>Победы и рекорды</span></button>
     </div>`;
+  const strip = $('#path');
+  strip.scrollLeft = xOf(jl - first) - strip.clientWidth / 2;
 }
 $('#homeBody').addEventListener('click', e => {
   const b = e.target.closest('[data-act]');
@@ -1292,27 +1624,44 @@ $('#homeBody').addEventListener('click', e => {
   interacted = true;
   const act = b.dataset.act, jl = profile.journey.level;
   if (act === 'resume') showHome(false);
-  else if (act === 'journey') startNew(M.journeySuits(jl), 0, { journey: jl });
-  else if (act === 'daily') startNew(2, 0, { daily: true });
+  else if (act === 'journey') { const n = +b.dataset.n || jl; if (!resumeGame('journey', n)) startNew(M.journeySuits(n), 0, { journey: n }); }
+  else if (act === 'daily') { const d = b.dataset.day || dayKey(); if (!resumeGame('daily', d)) startNew(2, 0, { daily: d }); }
   else if (act === 'free') openNew();
   else if (act === 'collection') openCollection();
   else if (act === 'ach') openAch();
+  else if (act === 'stats') openStats();
 });
-$('#btnHome').onclick = () => { if (!busy && !drag) { save(); showHome(true); } };
+$('#btnHome').onclick = () => { if (!busy && !drag) { auto = false; save(); showHome(true); } };
 document.querySelectorAll('.modal').forEach(m => m.addEventListener('pointerdown', e => { if (e.target === m) closeModals(); }));
 
 /* ---------- pointer ---------- */
+/* The card under the pointer, forgiving near misses in the gaps and just below a column. */
+function pick(e) {
+  const el = e.target.closest('.card');
+  if (el) return +el.dataset.id;
+  const r = board.getBoundingClientRect(), y = e.clientY - r.top;
+  const c = Math.floor((e.clientX - r.left - G.ox + G.g / 2) / (G.cw + G.g)), col = S.cols[c];
+  if (!col || !col.length || y < G.colY) return -1;
+  const last = col[col.length - 1].id;
+  if (y > pos[last].y + G.ch + 14) return -1;
+  let hit = -1;
+  for (const k of col) if (pos[k.id].y <= y) hit = k.id;
+  return hit;
+}
 board.addEventListener('pointerdown', e => {
   interacted = true;
   if (e.button > 0 || busy || drag || S.won || searching) return;
-  const el = e.target.closest('.card');
-  if (!el) return;
-  const p = pos[+el.dataset.id];
+  if (auto) { auto = false; return; }   // a touch stops the automatic finish
+  const id = pick(e);
+  if (id < 0) return;
+  const p = { ...pos[id] };
   if (p.where === 'stock') { deal(); return; }
   if (p.where !== 'col') return;
   const col = S.cols[p.c];
   if (!col[p.i].up) return;
   clearHint();
+  const m = movableStart(col);
+  if (e.pointerType === 'touch' && p.i === m - 1) p.i = m;   // a finger one strip too high still takes the run
   const ids = col.slice(p.i).map(k => k.id);
   if (!isRun(col, p.i)) { shake(ids); sfx.err(); return; }
   drag = { c: p.c, i: p.i, ids, sx: e.clientX, sy: e.clientY, moved: false, over: -1, pid: e.pointerId, base: ids.map(id => ({ x: pos[id].x, y: pos[id].y })) };
@@ -1414,7 +1763,7 @@ function burst(x, y, n) {
 }
 function confetti() {
   if (calm()) return;
-  const W = innerWidth, H = innerHeight, colors = ['#f1b94b', '#f7f2e6', '#c22f3b', '#1d7377', '#8fa4e8'];
+  const W = innerWidth, H = innerHeight, colors = ['#ffc247', '#f1f3fa', '#e23d50', '#2fbf9b', '#6673f2'];
   for (let i = 0; i < 170; i++) parts.push({
     x: Math.random() * W, y: -20 - Math.random() * H * .6, vx: (Math.random() - .5) * 2.4, vy: 2 + Math.random() * 3.5, g: .025,
     r: Math.random() * 6.28, vr: (Math.random() - .5) * .3, s: 5 + Math.random() * 7, c: colors[Math.floor(Math.random() * colors.length)], round: false, life: 99, decay: 0
@@ -1491,9 +1840,11 @@ function start(data) {
 }
 try { window.claude?.hot?.snapshot?.(() => ({ game: serialize() })); } catch (e) {}
 if (window.claude?.hot?.ready) window.claude.hot.ready(start); else start(window.claude?.hot?.data ?? {});
-if (location.hash === '#debug') window.__spider = { startNew, profile, showHome, get searching() { return searching; }, get S() { return S; }, win, get busy() { return busy; }, legalMoves, doMove, deal, undo, hint };
+if (location.hash === '#debug') window.__spider = { startNew, profile, showHome, get searching() { return searching; }, get S() { return S; }, get plan() { return plan; }, get history() { return history; }, get auto() { return auto; }, loadGame, serialize, layout, findPlan, finish, rescue, openStuck, resumeGame, win, get busy() { return busy; }, legalMoves, doMove, deal, undo, hint };
 
 return {  };
 })();
 })();
 </script>
+</body>
+</html>
