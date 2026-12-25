@@ -3,10 +3,12 @@
   "short_name": "Паук",
   "description": "Пасьянс «Паук» с путём из уровней, раскладом дня и целями.",
   "lang": "ru",
+  "id": "./",
+  "categories": ["games", "entertainment"],
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
-  "orientation": "portrait",
+  "orientation": "any",
   "background_color": "#0b0e1d",
   "theme_color": "#0b0e1d",
   "icons": [

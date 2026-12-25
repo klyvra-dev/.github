@@ -681,6 +681,30 @@ function openStats() {
 }
 document.querySelectorAll('[data-close]').forEach(b => { b.onclick = closeModals; });
 
+/* ---------- installing to the phone (only on the hosted copy, see index.html) ---------- */
+const installed = () => navigator.standalone === true || matchMedia('(display-mode: standalone)').matches;
+const isApple = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+const canInstall = () => !!window.spiderInstall && !installed() && (!!window.spiderInstall.prompt || isApple || /Android/.test(navigator.userAgent));
+async function install() {
+  const p = window.spiderInstall.prompt;
+  if (p) {   // Chrome and friends: the system dialog
+    window.spiderInstall.prompt = null;
+    p.prompt();
+    await p.userChoice.catch(() => {});
+    renderHome();
+    return;
+  }
+  const share = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V3M8 7l4-4 4 4M7 11H5v10h14V11h-2"/></svg>';
+  $('#installSteps').innerHTML = (isApple
+    ? [`Нажмите «Поделиться» ${share} в Safari. Если значка не видно, он в меню «…».`, 'Выберите «На экран “Домой”». Возможно, список нужно пролистать.', 'Нажмите «Добавить».']
+    : ['Откройте меню браузера: три точки вверху справа.', 'Выберите «Установить приложение» или «Добавить на главный экран».', 'Подтвердите установку.']).map(t => `<li><span>${t}</span></li>`).join('');
+  $('#dlgInstall').hidden = false;
+}
+addEventListener('spider:install', () => { if (!$('#home').hidden) renderHome(); });
+addEventListener('appinstalled', () => { if (window.spiderInstall) window.spiderInstall.prompt = null; toast('Игра установлена.'); if (!$('#home').hidden) renderHome(); });
+// ask the browser not to clear the saved progress when it runs short of space
+if (window.spiderInstall && installed()) navigator.storage?.persist?.().catch(() => {});
+
 /* ---------- home screen ---------- */
 const modeName = () => (S.journey ? `Путь · уровень ${S.journey}` : S.daily ? 'Расклад дня' : 'Свободная игра');
 function showHome(on) {
@@ -722,6 +746,7 @@ function renderHome() {
     </header>
     <div class="xp" role="img" aria-label="До следующего уровня: ${lv.need - lv.into} XP"><i style="width:${lv.into / lv.need * 100}%"></i></div>
     ${S && S.started && !S.won ? `<button class="panel resume" data-act="resume"><div><strong>Продолжить партию</strong><span>${modeName()} · ходов: ${S.moves} · ${fmt(S.time)}</span></div><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>` : ''}
+    ${canInstall() ? '<button class="panel resume plain" data-act="install"><div><strong>Установить на телефон</strong><span>Своя иконка, весь экран, без интернета</span></div><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7 11l5 5 5-5M5 20h14"/></svg></button>' : ''}
     <section class="panel hero">
       <div class="panel-head"><h2>Путь</h2><span>★ ${stars}</span></div>
       ${path}
@@ -758,6 +783,7 @@ $('#homeBody').addEventListener('click', e => {
   else if (act === 'collection') openCollection();
   else if (act === 'ach') openAch();
   else if (act === 'stats') openStats();
+  else if (act === 'install') install();
 });
 $('#btnHome').onclick = () => { if (!busy && !drag) { auto = false; save(); showHome(true); } };
 document.querySelectorAll('.modal').forEach(m => m.addEventListener('pointerdown', e => { if (e.target === m) closeModals(); }));

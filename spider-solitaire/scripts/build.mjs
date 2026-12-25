@@ -1,6 +1,7 @@
 // Bundles the game into one self-contained HTML file (dist/spider.html): styles and all modules inlined.
 // The output is a complete document that can be opened directly or published as a single page.
-import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
+import { readFileSync, writeFileSync, mkdirSync, readdirSync } from 'node:fs';
+import { createHash } from 'node:crypto';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -49,3 +50,12 @@ ${js}})();
 mkdirSync(resolve(root, 'dist'), { recursive: true });
 writeFileSync(resolve(root, 'dist/spider.html'), out);
 console.log(`dist/spider.html  ${(out.length / 1024).toFixed(1)} KB`);
+
+// List the files of the installable copy in sw.js and stamp them with a hash, so installed games update themselves.
+const files = ['index.html', 'manifest.webmanifest', ...['src', 'fonts', 'icons'].flatMap(d => readdirSync(resolve(root, d)).sort().map(f => `${d}/${f}`))];
+const hash = createHash('sha256');
+for (const f of files) hash.update(f).update(readFileSync(resolve(root, f)));
+const sw = read('sw.js')
+  .replace(/^const VERSION = .*$/m, `const VERSION = 'spider-${hash.digest('hex').slice(0, 10)}';`)
+  .replace(/^const FILES = .*$/m, `const FILES = ${JSON.stringify(['./', ...files])};`);
+writeFileSync(resolve(root, 'sw.js'), sw);
